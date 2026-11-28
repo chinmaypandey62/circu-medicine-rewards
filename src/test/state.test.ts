@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import { cartTotals, initialState, pendingPoints, reducer, sampleAddress, stateSchema, RETURN_POINTS, type Action, type DemoOrder, type DemoState, type WasteReturn } from '@/lib/circura/state';
+
+const run = (state: DemoState, ...actions: Action[]) => actions.reduce(reducer, state);
+const withCart = (...ids: string[]) => run(initialState, ...ids.map(productId => ({ type: 'add', productId }) as Action));
+const makeOrder = (over: Partial<DemoOrder> = {}): DemoOrder => ({ id: 'ORD-1', date: 'today', items: [{ productId: 'everyday-care', quantity: 1 }], address: sampleAddress, payment: 'UPI', prescription: '', subtotal: 45, shipping: 40, redeemed: 0, total: 85, status: 'Confirmed', returnId: '', ...over });
+const makeReturn = (over: Partial<WasteReturn> = {}): WasteReturn => ({ id: 'RET-1', orderId: 'ORD-1', types: ['Empty medicine cartons'], slot: 'slot', address: sampleAddress, points: RETURN_POINTS, status: 'Scheduled', date: 'today', ...over });
+const ordered = () => run(withCart('everyday-care'), { type: 'order', order: makeOrder({ returnId: 'RET-1' }), wasteReturn: makeReturn() });
+
+describe('cart', () => {
+  it('adds a product and increments on a repeat add', () => {
+    const state = withCart('everyday-care', 'everyday-care');
+    expect(state.cart).toEqual([{ productId: 'everyday-care', quantity: 2 }]);
+  });
+  it('ignores an unknown product', () => {
+    expect(withCart('nope').cart).toEqual([]);
+  });
+  it('clamps quantity between 1 and 99', () => {
+    const base = withCart('everyday-care');
+    expect(run(base, { type: 'quantity', productId: 'everyday-care', quantity: 0 }).cart[0]!.quantity).toBe(1);
+    expect(run(base, { type: 'quantity', productId: 'everyday-care', quantity: 500 }).cart[0]!.quantity).toBe(99);
+    expect(run(base, { type: 'quantity', productId: 'everyday-care', quantity: 7 }).cart[0]!.quantity).toBe(7);
+  });
+  it('removes a line', () => {
+    expect(run(withCart('everyday-care'), { type: 'remove', productId: 'everyday-care' }).cart).toEqual([]);
+  });
+});
+
+describe('order', () => {
+  it('clears the cart and records the order', () => {
+    const state = run(withCart('everyday-care'), { type: 'order', order: makeOrder() });
+    expect(state.cart).toEqual([]);
+    expect(state.orders.map(o => o.id)).toEqual(['ORD-1']);
+  });
+  it('redeems points from the wallet', () => {
+    const state = run(withCart('everyday-care'), { type: 'order', order: makeOrder({ redeemed: 9 }) });
+    expect(state.available).toBe(initialState.available - 9);
+    expect(state.redeemed).toBe(initialState.redeemed + 9);
+    expect(state.transactions[0]).toMatchObject({ points: -9, status: 'Redeemed' });
+  });
+  it('rejects redemption above available points', () => {
+    const cart = withCart('everyday-care');
+    expect(run(cart, { type: 'order', order: makeOrder({ redeemed: initialState.available + 1 }) })).toBe(cart);
+  });
+  it('ignores a duplicate order id', () => {
+    const once = run(withCart('everyday-care'), { type: 'order', order: makeOrder() });
+    const again = run({ ...once, cart: [{ productId: 'everyday-care', quantity: 1 }] }, { type: 'order', order: makeOrder() });
+    expect(again.orders).toHaveLength(1);
+  });
+  it('ignores an order with an empty cart', () => {
+    expect(run(initialState, { type: 'order', order: makeOrder() })).toBe(initialState);
+  });
+  it('adds a Pending transaction for an order with a waste return', () => {
+    const state = ordered();
+    expect(state.returns[0]!.id).toBe('RET-1');
+    expect(state.transactions[0]).toMatchObject({ id: 'RET-1', points: RETURN_POINTS, status: 'Pending' });
+  });
+});
+
+describe('return lifecycle', () => {
+  it('verify before collect is a no-op', () => {
+    const state = ordered();
+    expect(run(state, { type: 'verify', id: 'RET-1' })).toBe(state);
+  });
+  it('deliver moves the linked return to Collected', () => {
+    const state = run(ordered(), { type: 'deliver', id: 'ORD-1' });
+    expect(state.orders[0]!.status).toBe('Delivered');
+    expect(state.returns.find(r => r.id === 'RET-1')?.status).toBe('Collected');
+  });
+  it('deliver only moves a Confirmed order', () => {
+    const delivered = run(ordered(), { type: 'deliver', id: 'ORD-1' });
+    expect(run(delivered, { type: 'deliver', id: 'ORD-1' })).toBe(delivered);
+  });
+  it('verify after collect credits once and a second verify changes nothing', () => {
+    const collected = run(ordered(), { type: 'deliver', id: 'ORD-1' });
+    const verified = run(collected, { type: 'verify', id: 'RET-1' });
+    expect(verified.available).toBe(collected.available + RETURN_POINTS);
+    expect(verified.returns.find(r => r.id === 'RET-1')?.status).toBe('Verified');
+    expect(verified.transactions.find(t => t.id === 'RET-1')?.status).toBe('Available');
+    expect(run(verified, { type: 'verify', id: 'RET-1' })).toBe(verified);
+  });
+  it('collect on an order-linked return before delivery is a no-op', () => {
+    const state = ordered();
+    expect(run(state, { type: 'collect', id: 'RET-1' })).toBe(state);
+  });
+  it('collect on an order-linked return after delivery needs no change once delivered', () => {
+    const delivered = run(ordered(), { type: 'deliver', id: 'ORD-1' });
+    expect(run(delivered, { type: 'collect', id: 'RET-1' })).toBe(delivered);
+  });
+  it('collect moves a standalone return from Scheduled to Collected', () => {
+    const state = run(initialState, { type: 'collect', id: 'RET-DEMO-001' });
+    expect(state.returns[0]!.status).toBe('Collected');
+    expect(run(state, { type: 'collect', id: 'RET-DEMO-001' })).toBe(state);
+  });
+  it('seed return is standalone, Scheduled and worth 80 points', () => {
+    expect(initialState.returns[0]!).toMatchObject({ id: 'RET-DEMO-001', orderId: '', status: 'Scheduled', points: 80 });
+  });
+  it('pendingPoints counts Scheduled and Collected returns', () => {
+    const scheduled = ordered();
+    expect(pendingPoints(scheduled)).toBe(RETURN_POINTS * 2);
+    const collected = run(scheduled, { type: 'collect', id: 'RET-DEMO-001' });
+    expect(pendingPoints(collected)).toBe(RETURN_POINTS * 2);
+    expect(pendingPoints(run(collected, { type: 'verify', id: 'RET-DEMO-001' }))).toBe(RETURN_POINTS);
+  });
+});
+
+describe('stored state', () => {
+  it('parses a stored object without session or prefs', () => {
+    const { session, prefs, ...stored } = initialState;
+    const parsed = stateSchema.parse(JSON.parse(JSON.stringify(stored)));
+    expect(parsed.session).toEqual({ signedIn: false, name: '', email: '' });
+    expect(parsed.prefs).toEqual({ orderUpdates: true, returnUpdates: true, offers: false });
+  });
+});
+
+describe('session and preferences', () => {
+  it('sign-in sets the session and the profile name and email', () => {
+    const state = run(initialState, { type: 'sign-in', name: 'Riya Shah', email: 'riya@example.com' });
+    expect(state.session).toEqual({ signedIn: true, name: 'Riya Shah', email: 'riya@example.com' });
+    expect(state.profile).toMatchObject({ name: 'Riya Shah', email: 'riya@example.com', phone: initialState.profile.phone });
+  });
+  it('sign-out clears the session', () => {
+    const state = run(initialState, { type: 'sign-in', name: 'Riya Shah', email: 'riya@example.com' }, { type: 'sign-out' });
+    expect(state.session).toEqual({ signedIn: false, name: '', email: '' });
+  });
+  it('prefs replaces the preferences', () => {
+    const prefs = { orderUpdates: false, returnUpdates: false, offers: true };
+    expect(run(initialState, { type: 'prefs', prefs }).prefs).toEqual(prefs);
+  });
+  it('reset returns to the initial state', () => {
+    expect(run(ordered(), { type: 'reset' })).toEqual(initialState);
+  });
+});
+
+describe('cartTotals', () => {
+  it('caps redemption at 100 points', () => {
+    expect(cartTotals(withCart('health-device').cart, 500, true)).toMatchObject({ subtotal: 549, redeemed: 100, total: 449 });
+  });
+  it('caps redemption at 20% of the subtotal', () => {
+    expect(cartTotals(withCart('first-aid-kit').cart, 500, true)).toMatchObject({ subtotal: 179, redeemed: 35 });
+  });
+  it('caps redemption at available points and does nothing when off', () => {
+    expect(cartTotals(withCart('health-device').cart, 30, true).redeemed).toBe(30);
+    expect(cartTotals(withCart('health-device').cart, 500, false).redeemed).toBe(0);
+  });
+  it('charges ₹40 shipping under ₹499 and none from ₹499', () => {
+    expect(cartTotals(withCart('everyday-care').cart).shipping).toBe(40);
+    expect(cartTotals(withCart('health-device').cart).shipping).toBe(0);
+    expect(cartTotals([]).shipping).toBe(0);
+  });
+});
