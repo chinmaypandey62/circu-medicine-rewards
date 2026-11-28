@@ -26,7 +26,7 @@ function Signup() {
     setErrors(next);
     const first = next.name ? 'signup-name' : next.email ? 'signup-email' : next.password ? 'signup-password' : '';
     if (first) { document.getElementById(first)?.focus(); return; }
-    dispatch({ type: 'sign-in', name: name.trim(), email: email.trim() });
+    dispatch({ type: 'sign-in', name: name.trim(), email: email.trim(), newAccount: true });
     setPassword('');
     router.history.push(redirectTarget(redirect));
   }

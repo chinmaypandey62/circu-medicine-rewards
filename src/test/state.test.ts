@@ -115,6 +115,13 @@ describe('seed data', () => {
   });
 });
 
+describe('seed data labels', () => {
+  it('names the seeded address plainly', () => {
+    expect(sampleAddress.label).toBe('Home');
+    expect(sampleAddress.line).toBe('12, Garden Road');
+  });
+});
+
 describe('stored state', () => {
   it('parses a stored object without session or prefs', () => {
     const { session, prefs, ...stored } = initialState;
@@ -129,6 +136,17 @@ describe('session and preferences', () => {
     const state = run(initialState, { type: 'sign-in', name: 'Riya Shah', email: 'riya@example.com' });
     expect(state.session).toEqual({ signedIn: true, name: 'Riya Shah', email: 'riya@example.com' });
     expect(state.profile).toMatchObject({ name: 'Riya Shah', email: 'riya@example.com', phone: initialState.profile.phone });
+  });
+  it('a login keeps the seeded phone and saved address', () => {
+    const state = run(initialState, { type: 'sign-in', name: 'Aarav', email: 'aarav@example.com' });
+    expect(state.profile.phone).toBe(initialState.profile.phone);
+    expect(state.addresses).toEqual(initialState.addresses);
+  });
+  it('a new account starts with no phone and no saved addresses', () => {
+    const state = run(initialState, { type: 'sign-in', name: 'Riya Shah', email: 'riya@example.com', newAccount: true });
+    expect(state.session).toEqual({ signedIn: true, name: 'Riya Shah', email: 'riya@example.com' });
+    expect(state.profile).toEqual({ name: 'Riya Shah', email: 'riya@example.com', phone: '' });
+    expect(state.addresses).toEqual([]);
   });
   it('profile also updates the session name and email when signed in', () => {
     const signedIn = run(initialState, { type: 'sign-in', name: 'Riya Shah', email: 'riya@example.com' });

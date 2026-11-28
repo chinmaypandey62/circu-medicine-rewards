@@ -15,7 +15,7 @@ export type CartLine = z.infer<typeof cartLineSchema>;
 export type WasteReturn = z.infer<typeof returnSchema>;
 export type DemoOrder = z.infer<typeof orderSchema>;
 export type DemoState = z.infer<typeof stateSchema>;
-export const sampleAddress: Address = { id: 'ADDR-DEMO-1', label: 'Sample home', name: 'Aarav Mehta', phone: '9000000000', line: '12, Sample Garden Road', city: 'Bengaluru', pincode: '560001' };
+export const sampleAddress: Address = { id: 'ADDR-DEMO-1', label: 'Home', name: 'Aarav Mehta', phone: '9000000000', line: '12, Garden Road', city: 'Bengaluru', pincode: '560001' };
 export const initialState: DemoState = {
   version: 1, cart: [], profile: { name: 'Aarav Mehta', email: 'aarav@example.com', phone: '9000000000' }, addresses: [sampleAddress], orders: [],
   returns: [{ id: 'RET-DEMO-001', orderId: '', types: ['Empty medicine cartons'], slot: '9:00 am – 12:00 pm', address: sampleAddress, points: RETURN_POINTS, status: 'Scheduled', date: 'Starting balance' }],
@@ -46,7 +46,7 @@ export type Action =
   | { type: 'collect'; id: string }
   | { type: 'verify'; id: string }
   | { type: 'deliver'; id: string }
-  | { type: 'sign-in'; name: string; email: string }
+  | { type: 'sign-in'; name: string; email: string; newAccount?: boolean }
   | { type: 'sign-out' }
   | { type: 'prefs'; prefs: DemoState['prefs'] }
   | { type: 'reset' };
@@ -90,7 +90,12 @@ export function reducer(state: DemoState, action: Action): DemoState {
       if (!order || order.status !== 'Confirmed') return state;
       return { ...state, orders: state.orders.map(o => o.id === action.id ? { ...o, status: 'Delivered' } : o), returns: state.returns.map(r => r.orderId === order.id && r.status === 'Scheduled' ? { ...r, status: 'Collected' } : r) };
     }
-    case 'sign-in': return { ...state, session: { signedIn: true, name: action.name, email: action.email }, profile: { ...state.profile, name: action.name, email: action.email } };
+    case 'sign-in': {
+      const session = { signedIn: true, name: action.name, email: action.email };
+      // A new account starts without the seeded persona's phone number and saved addresses.
+      if (action.newAccount) return { ...state, session, profile: { name: action.name, email: action.email, phone: '' }, addresses: [] };
+      return { ...state, session, profile: { ...state.profile, name: action.name, email: action.email } };
+    }
     case 'sign-out': return { ...state, session: { signedIn: false, name: '', email: '' } };
     case 'prefs': return { ...state, prefs: action.prefs };
     case 'reset': return initialState;
