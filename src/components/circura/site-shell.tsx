@@ -1,6 +1,7 @@
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
-import { ShoppingBag, Menu, X, ChevronDown } from 'lucide-react';
+import { ShoppingBag, Menu, X, ChevronDown, UserRound } from 'lucide-react';
+import { toast } from 'sonner';
 import { useDemo } from './demo-provider';
 import { categories, products } from '@/lib/circura/catalogue';
 import logo from '@/assets/circura-logo.webp';
@@ -26,7 +27,9 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);       // the mobile sheet
   const [mega, setMega] = useState<null | 'hover' | 'click'>(null); // the shop categories panel, and what opened it
   const megaOpen = mega !== null;
-  const { state } = useDemo();
+  const { state, dispatch, ready } = useDemo();
+  const navigate = useNavigate();
+  const firstName = state.session.name.trim().split(/\s+/)[0] || 'Account';
   const count = state.cart.reduce((sum, l) => sum + l.quantity, 0);
   const pathname = useLocation({ select: l => l.pathname });
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -76,6 +79,9 @@ export function SiteHeader() {
           : <div className="nav__item" key={link.to}><Link to={link.to} className="nav__link" activeOptions={{ exact: link.to === '/' }}>{link.label}</Link></div>)}
       </nav>
       <div className="nav__actions">
+        {ready && (state.session.signedIn
+          ? <Link to="/account" className="nav__login" aria-label={`Signed in as ${firstName}, open my account`}><UserRound size={18} strokeWidth={1.7}/><span>{firstName}</span></Link>
+          : <Link to="/login" className="nav__login">Log in</Link>)}
         <Link to="/cart" className="nav__icon" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}><ShoppingBag size={22} strokeWidth={1.7}/>{count > 0 && <span className="nav__count">{count}</span>}</Link>
         <button type="button" ref={toggleRef} className="nav__icon nav__toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <X size={24}/> : <Menu size={24}/>}</button>
       </div>
@@ -83,6 +89,10 @@ export function SiteHeader() {
     <nav id="mobile-navigation" className="nav__sheet" aria-label="Menu" hidden={!open}>
       {navigation.map(link => <Link key={link.to} to={link.to} className="nav__sheet-link" activeOptions={{ exact: link.to === '/' }} onClick={() => setOpen(false)}>{link.label}</Link>)}
       <Link to="/cart" className="nav__sheet-link" onClick={() => setOpen(false)}>Cart{count > 0 ? ` (${count})` : ''}</Link>
+      {ready && (state.session.signedIn
+        ? <><Link to="/account" className="nav__sheet-link" onClick={() => setOpen(false)}>Signed in as {firstName}</Link>
+            <button type="button" className="nav__sheet-link" onClick={() => { dispatch({ type: 'sign-out' }); setOpen(false); toast.success('You are signed out.'); void navigate({ to: '/' }); }}>Sign out</button></>
+        : <Link to="/login" className="nav__sheet-link" onClick={() => setOpen(false)}>Log in</Link>)}
     </nav>
   </header>;
 }
