@@ -40,3 +40,6 @@
 .confirmation-actions { justify-content: center; margin-top: 40px; }
 
 @media (max-width: 900px) { .two-column.checkout-form { grid-template-columns: 1fr; gap: 28px; } .form-grid { grid-template-columns: 1fr; } .summary-panel { position: static; } }
+
+/* Eyebrow labels on app pages stay at 13px, on mobile too (styles.css sets 10px and 9px) */
+.page-intro .eyebrow, .page-content .eyebrow { font-size: 13px; letter-spacing: .04em; }
