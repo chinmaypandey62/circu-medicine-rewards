@@ -89,7 +89,7 @@ export function SiteHeader() {
               <button type="button" ref={megaButtonRef} className="nav__more" aria-expanded={megaOpen} aria-controls="shop-categories" aria-label="Medicine categories" onClick={() => setMega(m => m === 'click' ? null : 'click')}><ChevronDown size={16} strokeWidth={2}/></button>
               <ShopPanel open={megaOpen} onClose={() => setMega(null)}/>
             </div>
-          : <div className="nav__item" key={link.to}><Link to={link.to} className="nav__link" activeOptions={{ exact: link.to === '/' }}>{link.label}</Link></div>)}
+          : <div className="nav__item" key={link.to}><Link to={link.to} className="nav__link">{link.label}</Link></div>)}
       </nav>
       <div className="nav__actions">
         {ready && (state.session.signedIn
