@@ -6,17 +6,18 @@
         type: Onest (third pairing dealt for product: Bricolage's narrow ink-trapped letters and Archivo's wide technical
         ones both clash with the logo's round geometric wordmark); nav-mega; footer-columns;
         close-photo dealt, no unused photograph left, so close-type; rhythm dark-band; buttons block; mark: the client's logo.
-  moment: word-highlight in #how (the one statement the page stands on: what happens to the returned bag).
+  moments: word-highlight in #how (the statement: what happens to the returned bag); pinned-chapters in #journey
+        (the loop told in three steps, one frame changing beside them: checkout, tracking, wallet).
   pictures: never cropped top or bottom. The hero photograph stands at full height on the right over a ground
         sampled from its own wall and table; product shots stay square.
-  screens at 1440x900: hero 1, shop 1, how 1 (moment), returns 1, wallet 1, closing footer 1.
+  screens at 1440x900: hero 1, shop 1, how 1 (moment), journey 2 (moment), closing footer 1.
 */
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
 import { useDemo } from '@/components/circura/demo-provider';
 import { productById, categories, money, wasteTypes, excludedItems, type Product } from '@/lib/circura/catalogue';
-import { pendingPoints, RETURN_POINTS } from '@/lib/circura/state';
+import { RETURN_POINTS } from '@/lib/circura/state';
 import { pageHead } from '@/lib/circura/metadata';
 import { kitImport } from '@/lib/circura/kit';
 import hero from '@/assets/circura-care.webp';
@@ -44,37 +45,39 @@ function HomeCard({ product }: { product: Product }) {
   </article>;
 }
 
-/* the checkout's return step, drawn as the page's visual for #returns (read-only, no controls) */
-function ReturnStep() {
-  return <div className="mock" data-visual role="img" aria-label={`The checkout step for a waste return: ${wasteTypes.length} item types ticked, the 12 pm to 3 pm slot chosen, ${RETURN_POINTS} points pending until the bag is checked`}>
-    <div className="mock__head"><span>Waste return</span><span className="mock__switch">Added to this delivery</span></div>
-    <p className="mock__label">What is in the bag</p>
-    <ul className="mock__items">{wasteTypes.map(t => <li key={t}><span className="mock__tick"/>{t}</li>)}</ul>
-    <p className="mock__label">Collection slot, the day it arrives</p>
-    <div className="mock__slots">{slotTimes.map((s, i) => <span key={s} className={i === 1 ? 'is-on' : undefined}>{s}</span>)}</div>
-    <p className="mock__check"><span className="mock__tick"/>Packed in a closed bag, away from children</p>
-    <div className="mock__foot"><strong>+{RETURN_POINTS} points</strong><span>pending until our partner checks the bag</span></div>
+/* The journey's three frames: the product at each step, drawn as read-only UI. Each plays one small change of
+   state when the pinned-chapters moment brings it on screen (CSS on .is-on); at rest they show the end state. */
+function FrameReturn() {
+  return <div className="ui-card" role="img" aria-label={`Checkout: a waste return added to the delivery, ${wasteTypes.length} item types ticked, the 12 pm to 3 pm slot chosen, ${RETURN_POINTS} points pending`}>
+    <div className="ui-card__head"><span>Waste return</span><span className="ui-switch"><span>Added to this delivery</span><i/></span></div>
+    <p className="ui-label">What is in the bag</p>
+    <ul className="ui-ticks">{wasteTypes.map(t => <li key={t}><span className="ui-tick"/>{t}</li>)}</ul>
+    <p className="ui-label">Collection slot, the day it arrives</p>
+    <div className="ui-slots">{slotTimes.map((t, i) => <span key={t} className={i === 1 ? 'is-picked' : undefined}>{t}</span>)}</div>
+    <p className="ui-foot"><strong>+{RETURN_POINTS} points</strong> pending until our partner checks the bag</p>
   </div>;
 }
 
-function WalletPanel() {
-  const { state, ready } = useDemo();
-  const signedIn = ready && state.session.signedIn;
-  const rows = state.transactions.slice(0, 3);
-  const usable = Math.min(signedIn ? state.available : 100, 100, Math.floor(500 * 0.2)); // the redemption rule in cartTotals
-  return <div className="wallet mock" data-visual role="region" aria-label="Your Eco Wallet">
-    <div className="wallet__head"><span>Eco Wallet</span><Link to="/eco-wallet" className="link">Open wallet</Link></div>
-    {signedIn ? <>
-      <dl className="wallet__balances">
-        <div><dt>Available</dt><dd>{state.available}</dd></div>
-        <div className="is-pending"><dt>Pending</dt><dd>{pendingPoints(state)}</dd></div>
-        <div><dt>Redeemed</dt><dd>{state.redeemed}</dd></div>
-      </dl>
-      <ul className="wallet__rows">
-        {rows.map(t => <li key={t.id}><span className="wallet__what">{t.title}</span><span className="wallet__pts">{t.points > 0 ? `+${t.points}` : t.points}</span><span className={`wallet__pill is-${t.status.toLowerCase()}`}>{t.status}</span></li>)}
-      </ul>
-    </> : <p className="wallet__next">Log in to see your points. <Link to="/login" className="link">Log in</Link></p>}
-    <p className="wallet__next">On a ₹500 order, <strong>{usable} points</strong> take {money(usable)} off. You pay {money(500 - usable)}.</p>
+function FrameTrack() {
+  const stages = [['Requested', 'With order CIR-208415'], ['Collected by the rider', 'Today, 12 pm – 3 pm'], ['Checked by our partner', 'Usually within 2 days'], ['Sent for authorised disposal', 'After the check']];
+  return <div className="ui-card" role="img" aria-label="Return tracking: requested, collected by the rider, then checked by our partner and sent for authorised disposal">
+    <div className="ui-card__head"><span>Return RET-1042</span><span className="ui-pill ui-pill--ok">Collected</span></div>
+    <ol className="ui-track"><span className="ui-track__line" aria-hidden="true"><span className="ui-track__fill"/></span>
+      {stages.map(([title, note], i) => <li key={title} className={i < 2 ? 'is-done' : i === 2 ? 'is-next' : undefined}><span className="ui-track__dot"/><span><strong>{title}</strong><small>{note}</small></span></li>)}
+    </ol>
+    <p className="ui-foot">In the bag: {wasteTypes.length} item types, packed and closed</p>
+  </div>;
+}
+
+function FrameWallet() {
+  return <div className="ui-card" role="img" aria-label={`Eco Wallet: ${RETURN_POINTS} points from return RET-1042 move from pending to available, 320 points available`}>
+    <div className="ui-card__head"><span>Eco Wallet</span><span className="ui-muted">Available</span></div>
+    <p className="ui-balance"><span className="ui-balance__old">240</span><span className="ui-balance__new">320</span><small>points</small></p>
+    <ul className="ui-rows">
+      <li><span>Waste return RET-1042</span><b>+{RETURN_POINTS}</b><span className="ui-flip"><span className="ui-pill ui-pill--wait">Pending</span><span className="ui-pill ui-pill--ok">Available</span></span></li>
+      <li><span>Welcome points</span><b>+240</b><span className="ui-pill ui-pill--ok">Available</span></li>
+    </ul>
+    <p className="ui-foot">On a ₹500 order, <strong>100 points</strong> take ₹100 off. You pay ₹400.</p>
   </div>;
 }
 
@@ -82,8 +85,9 @@ function Home() {
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
 
-  // the dealt moment, mounted from the kit's loader exactly as moments.md says (no script of our own)
-  useEffect(() => {
+  // the dealt moments (word-highlight, pinned-chapters), mounted from the kit's loader exactly as moments.md says;
+  // a layout effect, so its clean-up runs before React detaches the sections and the moments can put the DOM back
+  useLayoutEffect(() => {
     type Moments = { mountAll: (r: Element) => unknown; unmountAll: (r: Element) => void };
     const root = document.getElementById('main-content');
     let mod: Moments | null = null;
@@ -102,7 +106,7 @@ function Home() {
           <p className="hero__lead">Order what your household needs. When it arrives, hand the rider your empty packs and sealed expired tablets, and earn points on your next order.</p>
           <div className="btn-row">
             <Link to="/shop" className="btn btn--primary">Shop medicines</Link>
-            <a href="#returns" className="btn btn--secondary">See what we collect</a>
+            <a href="#how" className="btn btn--secondary">See what we collect</a>
           </div>
         </div>
         <dl className="hero__facts" aria-label="Delivery and returns">
@@ -136,41 +140,37 @@ function Home() {
         {/* the moment splits these words into spans; screen readers get the plain copy beside it */}
         <p className="sr-only">Empty cartons, empty blister packs and sealed expired tablets go back with the rider who brings your next order. Our partner checks the bag, sends it for authorised disposal, and the points reach your Eco Wallet.</p>
         <p className="mo-wh__text" aria-hidden="true">Empty cartons, empty blister packs and sealed expired tablets go back with the rider who brings your next order. Our partner checks the bag, sends it for authorised disposal, and the points reach your <strong>Eco Wallet</strong>.</p>
-        <ol className="steps">
-          <li><span className="steps__n">1</span><h3>Order medicines online</h3><p>Search, add to cart and pay. Items that need a prescription ask you to upload it before the order is placed.</p></li>
-          <li><span className="steps__n">2</span><h3>Hand the return bag to the rider</h3><p>Tick “Add a waste return” at checkout, choose a collection slot, and hand the packed bag over when the order arrives.</p></li>
-          <li><span className="steps__n">3</span><h3>Eco points after the bag is checked</h3><p>Points show as pending until the partner verifies the bag, then move to available for your next order.</p></li>
-        </ol>
+        <div className="lists">
+          <div><h3 className="list__head">Accepted in the return bag</h3><ul className="list">{wasteTypes.map(t => <li key={t}>{t}</li>)}</ul></div>
+          <div><h3 className="list__head list__head--no">Kept out of the return bag</h3><ul className="list">{excludedItems.map(t => <li key={t}>{t}</li>)}</ul>
+            <p className="lists__note">For these, ask your municipal corporation or a local authorised biomedical waste facility where to take them.</p></div>
+        </div>
       </div>
     </section>
 
-    <section className="section" id="returns" aria-labelledby="returns-h">
-      <div className="wrap split">
-        <div className="split__text">
-          <h2 id="returns-h">What goes in the return bag</h2>
-          <p className="section__intro">Pack these in a closed bag or box and hand it over when your order arrives.</p>
-          <h3 className="list__head">Accepted in the return bag</h3>
-          <ul className="list list--yes">{wasteTypes.map(t => <li key={t}>{t}</li>)}</ul>
-          <h3 className="list__head list__head--no">Kept out of the return bag</h3>
-          <ul className="list list--no">{excludedItems.map(t => <li key={t}>{t}</li>)}</ul>
-          <p className="lists__note">For these, ask your municipal corporation or a local authorised biomedical waste facility where to take them.</p>
+    <section className="section journey" id="journey" style={{ '--h': 2 } as CSSProperties} data-moment="pinned-chapters" aria-labelledby="journey-h">
+      <div className="wrap mo-pc__grid">
+        <div className="mo-pc__text">
+          <h2 id="journey-h">From your order to your points</h2>
+          <ol className="mo-pc__steps">
+            <li className="mo-pc__step">
+              <h3>Add a return to your order</h3>
+              <p>At checkout, tick “Add a waste return”, choose what is in the bag and a collection slot for the day the order arrives.</p>
+              <figure className="mo-pc__visual mo-pc__visual--lit"><FrameReturn/></figure>
+            </li>
+            <li className="mo-pc__step">
+              <h3>Hand the bag to the rider</h3>
+              <p>The rider who brings your order takes the closed bag. Follow it from collection to authorised disposal in your account.</p>
+              <figure className="mo-pc__visual mo-pc__visual--lit"><FrameTrack/></figure>
+            </li>
+            <li className="mo-pc__step">
+              <h3>Points after the check</h3>
+              <p>Our partner checks the bag and the points move from pending to available. 1 point takes ₹1 off, up to 100 points an order.</p>
+              <figure className="mo-pc__visual mo-pc__visual--lit"><FrameWallet/></figure>
+            </li>
+          </ol>
         </div>
-        <div className="split__media"><ReturnStep/></div>
-      </div>
-    </section>
-
-    <section className="section section--surface" id="wallet" aria-labelledby="wallet-h">
-      <div className="wrap split">
-        <div className="split__text">
-          <h2 id="wallet-h">Eco points for every verified return</h2>
-          <p className="section__intro">A return shows as pending until our partner checks the bag. Then the points move to available, ready for your next order.</p>
-          <dl className="rules">
-            <div><dt>1 point</dt><dd>takes ₹1 off an order</dd></div>
-            <div><dt>100 points</dt><dd>the most you can use on one order</dd></div>
-            <div><dt>20%</dt><dd>of an order’s value, at most, paid in points</dd></div>
-          </dl>
-        </div>
-        <div className="split__media"><WalletPanel/></div>
+        <div className="mo-pc__visuals frame"/>
       </div>
     </section>
   </>;
