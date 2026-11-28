@@ -15,29 +15,22 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { DemoProvider } from "@/components/circura/demo-provider";
 import { SiteHeader, SiteFooter } from "@/components/circura/site-shell";
+import { PageIntro } from "@/components/circura/shared";
 import { kitImport } from "@/lib/circura/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
+    <>
+      <PageIntro eyebrow="404" title="Page not found">The address may be mistyped or the page may have moved.</PageIntro>
+      <div className="container-site page-content">
+        <div className="btn-row">
+          <Link to="/shop" className="btn btn--primary">Shop medicines</Link>
+          <Link to="/" className="btn btn--secondary">Go to the home page</Link>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -88,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Circura: online pharmacy with medicine take-back" },
-      { name: "description", content: "Prototype of an online pharmacy for Indian households that collects old medicines with your next delivery and rewards verified returns with Eco points." },
+      { name: "description", content: "Prototype of an online pharmacy for Indian households that collects empty medicine packs and sealed expired tablets with your next delivery and rewards verified returns with Eco points." },
       { name: "author", content: "Circura" },
       { name: "theme-color", content: "#244B3C" },
       { name: "site-kind", content: "other" },
