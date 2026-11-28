@@ -185,19 +185,20 @@ describe('addresses', () => {
 });
 
 describe('cartTotals', () => {
+  const wellnessTwice = () => run(initialState, { type: 'add', productId: 'wellness-plus', quantity: 2 });
   it('caps redemption at 100 points', () => {
-    expect(cartTotals(withCart('health-device').cart, 500, true)).toMatchObject({ subtotal: 549, redeemed: 100, total: 449 });
+    expect(cartTotals(wellnessTwice().cart, 500, true)).toMatchObject({ subtotal: 798, redeemed: 100, total: 698 });
   });
   it('caps redemption at 20% of the subtotal', () => {
     expect(cartTotals(withCart('first-aid-kit').cart, 500, true)).toMatchObject({ subtotal: 179, redeemed: 35 });
   });
   it('caps redemption at available points and does nothing when off', () => {
-    expect(cartTotals(withCart('health-device').cart, 30, true).redeemed).toBe(30);
-    expect(cartTotals(withCart('health-device').cart, 500, false).redeemed).toBe(0);
+    expect(cartTotals(wellnessTwice().cart, 30, true).redeemed).toBe(30);
+    expect(cartTotals(wellnessTwice().cart, 500, false).redeemed).toBe(0);
   });
   it('charges ₹40 shipping under ₹499 and none from ₹499', () => {
     expect(cartTotals(withCart('everyday-care').cart).shipping).toBe(40);
-    expect(cartTotals(withCart('health-device').cart).shipping).toBe(0);
+    expect(cartTotals(wellnessTwice().cart).shipping).toBe(0);
     expect(cartTotals([]).shipping).toBe(0);
   });
 });

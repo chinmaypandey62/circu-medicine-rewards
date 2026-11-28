@@ -35,7 +35,7 @@ export function cartTotals(cart: CartLine[], available = 0, useRewards = false) 
 }
 export type Action =
   | { type: 'hydrate'; state: DemoState }
-  | { type: 'add'; productId: string }
+  | { type: 'add'; productId: string; quantity?: number }
   | { type: 'quantity'; productId: string; quantity: number }
   | { type: 'remove'; productId: string }
   | { type: 'profile'; profile: DemoState['profile'] }
@@ -59,8 +59,9 @@ export function reducer(state: DemoState, action: Action): DemoState {
     case 'hydrate': return action.state;
     case 'add': {
       if (!productById(action.productId)) return state;
+      const amount = Math.max(1, Math.floor(action.quantity ?? 1));
       const found = state.cart.find(l => l.productId === action.productId);
-      return { ...state, cart: found ? state.cart.map(l => l.productId === action.productId ? { ...l, quantity: Math.min(99, l.quantity + 1) } : l) : [...state.cart, { productId: action.productId, quantity: 1 }] };
+      return { ...state, cart: found ? state.cart.map(l => l.productId === action.productId ? { ...l, quantity: Math.min(99, l.quantity + amount) } : l) : [...state.cart, { productId: action.productId, quantity: Math.min(99, amount) }] };
     }
     case 'quantity': return { ...state, cart: state.cart.map(l => l.productId === action.productId ? { ...l, quantity: Math.min(99, Math.max(1, Math.floor(action.quantity))) } : l) };
     case 'remove': return { ...state, cart: state.cart.filter(l => l.productId !== action.productId) };

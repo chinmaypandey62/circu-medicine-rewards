@@ -124,3 +124,46 @@
 .contact-form .btn { width: 100%; }
 .contact-sent { font-size: 15px; color: var(--primary); margin-top: 14px; }
 @media (max-width: 900px) { .help-layout { grid-template-columns: 1fr; gap: 32px; } .contact-panel { position: static; } }
+
+/* Product page */
+.product-page .product-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--muted); }
+.product-page .product-crumbs li { display: inline-flex; align-items: center; }
+.product-page .product-crumbs li + li::before { content: '/'; margin-right: 8px; }
+.product-page .product-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+.product-page .product-save { font-size: 15px; margin-top: 8px; color: var(--muted); }
+.product-page .product-save strong { color: var(--ink); font-weight: 600; }
+.product-page .product-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
+.product-page .product-delivery { font-size: 15px; margin-top: 14px; color: var(--ink); }
+.product-page .product-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 56px; margin-top: 56px; align-items: start; }
+.product-page h2 { font-size: 22px; color: var(--ink); margin-bottom: 12px; }
+.product-page .product-facts { margin: 0; border-top: 1px solid var(--line); }
+.product-page .product-facts > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.product-page .product-facts dt { color: var(--muted); }
+.product-page .product-facts dd { margin: 0; color: var(--ink); }
+.product-page .product-finished { background: var(--surface); border-radius: 8px; padding: 24px; }
+.product-page .finished-list { list-style: none; margin: 0; padding: 0; }
+.product-page .finished-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.product-page .finished-row strong { font-size: 15px; font-weight: 600; }
+.product-page .finished-row p { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 0; }
+.product-page .finished-mark { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.product-page .finished-mark[data-collected="true"] { background: var(--ink); color: var(--bg); }
+.product-page .finished-mark[data-collected="false"] { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.product-page .finished-points { font-size: 15px; margin-top: 16px; }
+.product-page .product-related { margin-top: 56px; }
+.product-page .product-related .pcards { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
+.product-page .product-bar { display: none; }
+@media (max-width: 1023px) {
+  .product-page .product-info { grid-template-columns: 1fr; gap: 32px; margin-top: 40px; }
+  .product-page .product-related .pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .product-page .product-buy .btn--primary { flex: 1 1 100%; }
+  .product-page .product-facts > div { grid-template-columns: 1fr; gap: 2px; }
+  .product-page .product-related .pcards { grid-template-columns: 1fr; }
+  /* the bar sits over the bottom of the viewport, so the whole page (footer included) gets room beneath it */
+  body:has(.product-page[data-pinned="true"]) { padding-bottom: 80px; }
+  .product-page .product-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; position: fixed; inset: auto 0 0 0; z-index: 40; padding: 12px var(--gut); background: var(--bg); border-top: 1px solid var(--line); transform: translateY(100%); visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
+  .product-page[data-pinned="true"] .product-bar { transform: none; visibility: visible; transition: transform .2s ease; }
+  .product-page .product-bar__price { font-family: var(--font-display); font-size: 24px; margin: 0; color: var(--ink); }
+}
+@media (prefers-reduced-motion: reduce) { .product-page .product-bar { transition: none; } }
