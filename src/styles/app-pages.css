@@ -146,7 +146,6 @@
 .faq-search .field-label { display: block; margin-bottom: 6px; }
 .faq-search .section-note { min-height: 1.4em; margin-top: 6px; }
 .faq-empty { padding: 20px 0; }
-.page-content .faq-empty p { font-size: 16px; margin-bottom: 8px; }
 @media (max-width: 900px) { .help-layout { grid-template-columns: 1fr; gap: 32px; } .contact-panel { position: static; } }
 @media (max-width: 639px) { .quick-help { grid-template-columns: 1fr; } .order-steps { gap: 8px; } .order-steps li { font-size: 13px; } }
 

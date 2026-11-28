@@ -92,26 +92,26 @@ describe('return lifecycle', () => {
     expect(run(delivered, { type: 'collect', id: 'RET-1' })).toBe(delivered);
   });
   it('collect moves a standalone return from Scheduled to Collected', () => {
-    const state = run(initialState, { type: 'collect', id: 'RET-DEMO-001' });
+    const state = run(initialState, { type: 'collect', id: 'RET-1001' });
     expect(state.returns[0]!.status).toBe('Collected');
-    expect(run(state, { type: 'collect', id: 'RET-DEMO-001' })).toBe(state);
+    expect(run(state, { type: 'collect', id: 'RET-1001' })).toBe(state);
   });
   it('seed return is standalone, Scheduled and worth 80 points', () => {
-    expect(initialState.returns[0]!).toMatchObject({ id: 'RET-DEMO-001', orderId: '', status: 'Scheduled', points: 80 });
+    expect(initialState.returns[0]!).toMatchObject({ id: 'RET-1001', orderId: '', status: 'Scheduled', points: 80 });
   });
   it('pendingPoints counts Scheduled and Collected returns', () => {
     const scheduled = ordered();
     expect(pendingPoints(scheduled)).toBe(RETURN_POINTS * 2);
-    const collected = run(scheduled, { type: 'collect', id: 'RET-DEMO-001' });
+    const collected = run(scheduled, { type: 'collect', id: 'RET-1001' });
     expect(pendingPoints(collected)).toBe(RETURN_POINTS * 2);
-    expect(pendingPoints(run(collected, { type: 'verify', id: 'RET-DEMO-001' }))).toBe(RETURN_POINTS);
+    expect(pendingPoints(run(collected, { type: 'verify', id: 'RET-1001' }))).toBe(RETURN_POINTS);
   });
 });
 
 describe('seed data', () => {
   it('carries no demo or sample wording in its labels', () => {
     expect(initialState.returns[0]?.slot).toBe('9:00 am – 12:00 pm');
-    expect(initialState.returns[0]?.date).toBe('Starting balance');
+    expect(initialState.returns[0]?.date).toBe('24 Nov 2026');
   });
 });
 

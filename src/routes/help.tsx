@@ -43,9 +43,9 @@ function Help() {
         <div className="faq-search">
           <label className="field-label" htmlFor="faq-search">Search the questions</label>
           <input id="faq-search" className="field" type="search" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)}/>
-          <p className="section-note" role="status">{query.trim() ? (matches ? `${matches} ${matches === 1 ? 'question matches' : 'questions match'} ${query.trim()}.` : '') : ''}</p>
+          <p className="section-note" role="status">{query.trim() ? (matches ? `${matches} ${matches === 1 ? 'question matches' : 'questions match'} ${query.trim()}.` : `No questions match ${query.trim()}.`) : ''}</p>
         </div>
-        {groups.length === 0 && <div className="faq-empty"><p>No questions match <strong>{query.trim()}</strong>.</p><button type="button" className="btn btn--secondary" onClick={() => { setQuery(''); document.getElementById('faq-search')?.focus(); }}>Clear search</button></div>}
+        {groups.length === 0 && <div className="faq-empty"><button type="button" className="btn btn--secondary" onClick={() => { setQuery(''); document.getElementById('faq-search')?.focus(); }}>Clear search</button></div>}
         {groups.map(group => <section className="faq-group" key={group.title} id={faqGroupId(group)} aria-labelledby={`${faqGroupId(group)}-title`}><h2 id={`${faqGroupId(group)}-title`}>{group.title}</h2>
           {group.items.map(item => <details className="faq" key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
           {group.title === 'Returns and disposal' && <p className="faq-more">See what is collected and how to pack it on the <Link to="/return-waste" className="link">Return waste page</Link>.</p>}

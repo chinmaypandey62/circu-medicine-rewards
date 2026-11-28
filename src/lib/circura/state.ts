@@ -19,13 +19,13 @@ export type DemoState = z.infer<typeof stateSchema>;
 export const sampleAddress: Address = { id: 'ADDR-DEMO-1', label: 'Home', name: 'Aarav Mehta', phone: '9000000000', line: '12, Garden Road', city: 'Bengaluru', pincode: '560001' };
 export const initialState: DemoState = {
   version: 1, cart: [], profile: { name: 'Aarav Mehta', email: 'aarav@example.com', phone: '9000000000' }, addresses: [sampleAddress], orders: [],
-  returns: [{ id: 'RET-DEMO-001', orderId: '', types: ['Empty medicine cartons'], slot: '9:00 am – 12:00 pm', address: sampleAddress, points: RETURN_POINTS, status: 'Scheduled', date: 'Starting balance' }],
+  returns: [{ id: 'RET-1001', orderId: '', types: ['Empty medicine cartons'], slot: '9:00 am – 12:00 pm', address: sampleAddress, points: RETURN_POINTS, status: 'Scheduled', date: '24 Nov 2026' }],
   available: 240, redeemed: 60,
   session: { signedIn: false, name: '', email: '' }, prefs: { orderUpdates: true, returnUpdates: true, offers: false },
   transactions: [
-    { id: 'TX-SEED-1', title: 'Welcome points', date: 'Starting balance', points: 240, status: 'Available' },
-    { id: 'RET-DEMO-001', title: 'Waste return RET-DEMO-001', date: 'Starting balance', points: 80, status: 'Pending' },
-    { id: 'TX-SEED-3', title: 'Used on an earlier order', date: 'Starting balance', points: -60, status: 'Redeemed' },
+    { id: 'TX-SEED-1', title: 'Welcome points', date: '24 Nov 2026', points: 240, status: 'Available' },
+    { id: 'RET-1001', title: 'Waste return RET-1001', date: '24 Nov 2026', points: 80, status: 'Pending' },
+    { id: 'TX-SEED-3', title: 'Used on an earlier order', date: '24 Nov 2026', points: -60, status: 'Redeemed' },
   ],
 };
 export function cartTotals(cart: CartLine[], available = 0, useRewards = false) {
