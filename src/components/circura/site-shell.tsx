@@ -29,6 +29,7 @@ export function SiteHeader() {
   useEffect(() => { document.documentElement.classList.toggle('menu-open', open); }, [open]);
   return <header className="nav">
     <div className="wrap nav__bar">
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <Wordmark/>
       <nav className="nav__links" aria-label="Main">
         {navigation.map(link => <div className={`nav__item${link.to === '/shop' ? ' nav__item--mega' : ''}`} key={link.to}>
@@ -68,8 +69,8 @@ export function SiteFooter({ closing = false }: { closing?: boolean }) {
   return <footer className="footer closing" aria-labelledby="close-h">
     <div className="wrap">
       <div className="closing__cta">
-        <h2 id="close-h">Your next order can carry the old strips back</h2>
-        <p>Add a waste return at checkout, pick a slot between 9 am and 6 pm, and hand the bag to the rider.</p>
+        <h2 id="close-h">Care comes full circle.</h2>
+        <p>Order your medicines, add a waste return at checkout, and hand the old ones to the rider between 9 am and 6 pm.</p>
         <Link to="/shop" className="btn btn--primary">Shop medicines</Link>
       </div>
       <FooterLinks/>

@@ -1,0 +1,4 @@
+[
+  { "check": "product-shown", "target": "img.hero__bg", "reason": "the client asked for the hero photograph to be shown whole, never cropped top or bottom; its packaging fills half of the 3:2 frame, so at full height it cannot reach 80% of the content width" },
+  { "check": "card-layout", "target": "div.pcards", "reason": "a shop's product grid: four different products, each with its own photograph and price; one card template is what makes a catalogue scannable" }
+]

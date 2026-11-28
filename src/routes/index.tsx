@@ -6,32 +6,34 @@
         type: Bricolage Grotesque / Figtree (first pairing dealt for product); nav-mega; footer-columns;
         close-photo dealt, no unused photograph left, so close-type; rhythm dark-band; buttons block; mark: the client's logo.
   moment: word-highlight in #how (the one statement the page stands on: what happens to the returned bag).
+  pictures: never cropped top or bottom. The hero photograph stands at full height on the right over a ground
+        sampled from its own wall and table; product shots stay square.
   screens at 1440x900: hero 1, shop 1, how 1 (moment), returns 1, wallet 1, closing footer 1.
 */
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useDemo } from '@/components/circura/demo-provider';
-import { productById, categories, money, type Product } from '@/lib/circura/catalogue';
-import { pendingPoints } from '@/lib/circura/state';
+import { productById, categories, money, wasteTypes, excludedItems, type Product } from '@/lib/circura/catalogue';
+import { pendingPoints, RETURN_POINTS } from '@/lib/circura/state';
 import { pageHead } from '@/lib/circura/metadata';
 import { kitImport } from '@/lib/circura/kit';
 import hero from '@/assets/circura-care.webp';
-import returnPhoto from '@/assets/everyday.webp';
 
 export const Route = createFileRoute('/')({
   head: () => pageHead('Online pharmacy with medicine take-back', 'Order medicines for your home, hand expired strips and empty cartons to the rider when the order arrives, and earn Eco points for every verified return.'),
   component: Home,
 });
 
-const featured = ['daily-wellness', 'first-aid-kit', 'gentle-skin'].map(id => productById(id)).filter((p): p is Product => Boolean(p));
+const featured = ['everyday-care', 'daily-wellness', 'first-aid-kit', 'gentle-skin'].map(id => productById(id)).filter((p): p is Product => Boolean(p));
+const slotTimes = ['9 am – 12 pm', '12 pm – 3 pm', '3 pm – 6 pm'];
 
 function HomeCard({ product }: { product: Product }) {
   const { dispatch, ready } = useDemo();
   return <article className="card pcard">
     <Link to="/product/$productId" params={{ productId: product.id }} className="m-zoom pcard__media" tabIndex={-1} aria-hidden="true"><img src={product.image} alt="" loading="lazy" width={627} height={627}/></Link>
     <div className="pcard__body">
-      <p className="pcard__tag">{product.category}</p>
+      <p className="pcard__tag">{product.category}{product.rx ? ' · prescription' : ''}</p>
       <h3><Link to="/product/$productId" params={{ productId: product.id }}>{product.name}</Link></h3>
       <div className="pcard__foot">
         <p className="pcard__price">{money(product.price)} <del>{money(product.mrp)}</del></p>
@@ -41,11 +43,24 @@ function HomeCard({ product }: { product: Product }) {
   </article>;
 }
 
+/* the checkout's return step, drawn as the page's visual for #returns (read-only, no controls) */
+function ReturnStep() {
+  return <div className="mock" data-visual role="img" aria-label={`The checkout step for a waste return: ${wasteTypes.length} item types ticked, the 12 pm to 3 pm slot chosen, ${RETURN_POINTS} points pending until the bag is checked`}>
+    <div className="mock__head"><span>Waste return</span><span className="mock__switch">Added to this delivery</span></div>
+    <p className="mock__label">What is in the bag</p>
+    <ul className="mock__items">{wasteTypes.map(t => <li key={t}><span className="mock__tick"/>{t}</li>)}</ul>
+    <p className="mock__label">Collection slot, the day it arrives</p>
+    <div className="mock__slots">{slotTimes.map((s, i) => <span key={s} className={i === 1 ? 'is-on' : undefined}>{s}</span>)}</div>
+    <p className="mock__check"><span className="mock__tick"/>Packed in a closed bag, away from children</p>
+    <div className="mock__foot"><strong>+{RETURN_POINTS} points</strong><span>pending until our partner checks the bag</span></div>
+  </div>;
+}
+
 function WalletPanel() {
   const { state } = useDemo();
   const rows = state.transactions.slice(0, 3);
   const usable = Math.min(state.available, 100, Math.floor(500 * 0.2)); // the redemption rule in cartTotals
-  return <div className="wallet" aria-label="Your Eco Wallet">
+  return <div className="wallet mock" data-visual aria-label="Your Eco Wallet">
     <div className="wallet__head"><span>Eco Wallet</span><Link to="/eco-wallet" className="link">Open wallet</Link></div>
     <dl className="wallet__balances">
       <div><dt>Available</dt><dd>{state.available}</dd></div>
@@ -53,7 +68,7 @@ function WalletPanel() {
       <div><dt>Redeemed</dt><dd>{state.redeemed}</dd></div>
     </dl>
     <ul className="wallet__rows">
-      {rows.map(t => <li key={t.id}><span>{t.title}</span><span className="wallet__pts">{t.points > 0 ? `+${t.points}` : t.points}</span><span className={`wallet__pill is-${t.status.toLowerCase()}`}>{t.status}</span></li>)}
+      {rows.map(t => <li key={t.id}><span className="wallet__what">{t.title}</span><span className="wallet__pts">{t.points > 0 ? `+${t.points}` : t.points}</span><span className={`wallet__pill is-${t.status.toLowerCase()}`}>{t.status}</span></li>)}
     </ul>
     <p className="wallet__next">On a ₹500 order, <strong>{usable} points</strong> take {money(usable)} off. You pay {money(500 - usable)}.</p>
   </div>;
@@ -87,10 +102,10 @@ function Home() {
           </div>
         </div>
         <ul className="hero__facts" aria-label="Delivery and returns">
-          <li><strong>Free delivery</strong> on orders from ₹499</li>
-          <li><strong>Waste collected</strong> by the rider who delivers</li>
-          <li><strong>3 collection slots</strong> between 9 am and 6 pm</li>
-          <li><strong>1 point = ₹1</strong> off your next order</li>
+          <li><strong>Free delivery</strong> from ₹499</li>
+          <li><strong>Old medicines</strong> collected at the door</li>
+          <li><strong>3 slots</strong> from 9 am to 6 pm</li>
+          <li><strong>1 point = ₹1</strong> on your next order</li>
         </ul>
       </div>
     </section>
@@ -98,9 +113,8 @@ function Home() {
     <section className="section" id="shop" aria-labelledby="shop-h">
       <div className="wrap">
         <h2 id="shop-h">Medicines and everyday essentials</h2>
-        <p className="section__intro">Search by name or start from a category. Items that need a prescription ask for one at checkout.</p>
         <form className="search" role="search" onSubmit={e => { e.preventDefault(); void navigate({ to: '/shop', search: search.trim() ? { q: search.trim() } : {} }); }}>
-          <label htmlFor="home-q" className="search__label">Search the catalogue</label>
+          <label htmlFor="home-q" className="search__label">Search by medicine or product name</label>
           <div className="search__row">
             <input id="home-q" type="search" value={search} onChange={e => setSearch(e.target.value)} autoComplete="off"/>
             <button type="submit" className="btn btn--primary">Search medicines</button>
@@ -115,12 +129,12 @@ function Home() {
 
     <section className="section section--dark statement" id="how" data-moment="word-highlight" aria-labelledby="how-h">
       <div className="wrap">
-        <h2 id="how-h" className="t-label">How Circura works</h2>
+        <h2 id="how-h" className="t-label">Returns travel back with your delivery</h2>
         <p className="mo-wh__text">Expired strips and empty cartons go back with the rider who brings your next order. Our partner checks the bag, sends it for authorised disposal, and the points reach your <strong>Eco Wallet</strong>.</p>
         <ol className="steps">
           <li><span className="steps__n">1</span><h3>Order medicines online</h3><p>Search, add to cart and pay. Items that need a prescription ask you to upload it before the order is placed.</p></li>
           <li><span className="steps__n">2</span><h3>Hand old medicines to the rider</h3><p>Tick “Add a waste return” at checkout, choose a collection slot, and hand the packed bag over when the order arrives.</p></li>
-          <li><span className="steps__n">3</span><h3>Earn points after verification</h3><p>Points show as pending until the partner verifies the bag, then move to available for your next order.</p></li>
+          <li><span className="steps__n">3</span><h3>Eco points after the bag is checked</h3><p>Points show as pending until the partner verifies the bag, then move to available for your next order.</p></li>
         </ol>
       </div>
     </section>
@@ -130,13 +144,13 @@ function Home() {
         <div className="split__text">
           <h2 id="returns-h">What goes in the return bag</h2>
           <p className="section__intro">Pack these in a closed bag or box and hand it over when your order arrives.</p>
-          <div className="lists">
-            <div><h3>We collect</h3><ul className="list list--yes"><li>Empty medicine cartons</li><li>Empty blister packs with no sharp parts</li><li>Expired tablets in their original sealed packs</li></ul></div>
-            <div><h3>We do not collect</h3><ul className="list list--no"><li>Needles, syringes and lancets</li><li>Inhalers and aerosol cans</li><li>Liquid medicines and creams</li><li>Cancer medicines</li><li>Mercury thermometers</li></ul></div>
-          </div>
-          <p className="lists__note">For anything we do not collect, ask your municipal corporation or a local authorised biomedical waste facility where to take it.</p>
+          <h3 className="list__head">Accepted in the return bag</h3>
+          <ul className="list list--yes">{wasteTypes.map(t => <li key={t}>{t}</li>)}</ul>
+          <h3 className="list__head list__head--no">Kept out of the return bag</h3>
+          <ul className="list list--no">{excludedItems.map(t => <li key={t}>{t}</li>)}</ul>
+          <p className="lists__note">For these, ask your municipal corporation or a local authorised biomedical waste facility where to take them.</p>
         </div>
-        <div className="split__media frame"><img src={returnPhoto} alt="A medicine carton beside a blister strip of tablets" loading="lazy" width={627} height={627}/></div>
+        <div className="split__media"><ReturnStep/></div>
       </div>
     </section>
 
