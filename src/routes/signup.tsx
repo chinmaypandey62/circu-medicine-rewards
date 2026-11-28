@@ -8,7 +8,7 @@ import { pageHead } from '@/lib/circura/metadata';
 
 export const Route = createFileRoute('/signup')({
   validateSearch: (search: Record<string, unknown>): { redirect?: string } => (typeof search['redirect'] === 'string' ? { redirect: search['redirect'] } : {}),
-  head: () => pageHead('Sign up', 'Sign up to CIRCURA with a demo sign-in. Only your name and email are kept, in this browser.'),
+  head: () => pageHead('Sign up', 'Sign up to CIRCURA to order medicines, book returns and use your Eco points.'),
   component: Signup,
 });
 
@@ -34,7 +34,7 @@ function Signup() {
     <div className="container-site page-content"><form className="auth-card" onSubmit={submit} noValidate>
       <TextField id="signup-name" label="Name" autoComplete="name" value={name} onChange={setName} error={errors.name} />
       <TextField id="signup-email" label="Email" type="email" autoComplete="email" inputMode="email" value={email} onChange={setEmail} error={errors.email} />
-      <TextField id="signup-password" label="Password" type="password" autoComplete="new-password" value={password} onChange={setPassword} error={errors.password} hint="At least 6 characters. It is checked and then discarded, never stored." />
+      <TextField id="signup-password" label="Password" type="password" autoComplete="new-password" value={password} onChange={setPassword} error={errors.password} hint="At least 6 characters." />
       <button type="submit" className="btn btn--primary">Sign up</button>
       <p className="auth-switch">Already have an account? <Link to="/login" search={redirect ? { redirect } : {}} className="link">Log in</Link></p>
     </form></div></>;

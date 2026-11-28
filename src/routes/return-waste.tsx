@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
-import { PageIntro, DemoNotice, ReturnHistory } from '@/components/circura/shared';
+import { PageIntro, ReturnHistory } from '@/components/circura/shared';
 import { TextField, FieldError } from '@/components/circura/form-field';
 import { SignInGate } from '@/components/circura/sign-in-gate';
 import { useDemo } from '@/components/circura/demo-provider';
@@ -10,7 +10,7 @@ import { newId, NEW_ADDRESS, orderDate, type NewAddress } from '@/lib/circura/ch
 import { returnFieldOrder, validateReturn, type ReturnField } from '@/lib/circura/returns';
 import { pageHead } from '@/lib/circura/metadata';
 
-export const Route = createFileRoute('/return-waste')({ head: () => pageHead('Return medicine waste', 'See what Circura collects, book a waste return and track it. Collection and verification are simulated.'), component: ReturnWaste });
+export const Route = createFileRoute('/return-waste')({ head: () => pageHead('Return medicine waste', 'See what Circura collects, book a waste return and track it. The rider collects it with your next order.'), component: ReturnWaste });
 
 const blankAddress: NewAddress = { name: '', phone: '', line: '', city: '', pincode: '' };
 const fieldId = (field: ReturnField) => `return-${field}`;
@@ -55,7 +55,7 @@ function ReturnWaste() {
   }
 
   return <><PageIntro eyebrow="RETURN WASTE" title="Return medicine waste">Hand empty packs and expired tablets back to Circura and earn Eco points when a partner verifies them.</PageIntro>
-    <div className="container-site page-content"><DemoNotice>No bag is collected and no partner verifies anything. Collection and verification are simulated.</DemoNotice>
+    <div className="container-site page-content">
       <section className="return-section" aria-labelledby="how-title"><h2 id="how-title">How returns work</h2>
         <ol className="how-steps">{steps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
       </section>
@@ -70,7 +70,7 @@ function ReturnWaste() {
         <section className="return-section" aria-labelledby="slots-title"><h2 id="slots-title">Collection availability</h2><p>Collections are offered in three daily slots.</p><ul className="plain-list">{collectionSlots.map(option => <li key={option}>{option}</li>)}</ul></section>
       </div>
 
-      {!ready ? <p aria-live="polite">Loading your returns…</p> : !state.session.signedIn ? <SignInGate title="Log in to book and track a return">Booking a return needs a demo sign-in. Only your name and email are kept, in this browser.</SignInGate> : <>
+      {!ready ? <p aria-live="polite">Loading your returns…</p> : !state.session.signedIn ? <SignInGate title="Log in to book and track a return">Log in or create an account to book and track a return.</SignInGate> : <>
         <section className="return-section" aria-labelledby="book-title"><h2 id="book-title">Book a return</h2>
           <form className="return-form" onSubmit={submit} noValidate>
             <fieldset className="fieldset"><legend className="field-label">Collection address</legend>

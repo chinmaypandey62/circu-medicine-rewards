@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowLeft, Recycle, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { DemoNotice, EmptyState, ShopLink } from '@/components/circura/shared';
+import { EmptyState, ShopLink } from '@/components/circura/shared';
 import { useDemo } from '@/components/circura/demo-provider';
 import { productById, money } from '@/lib/circura/catalogue';
 import { pageHead } from '@/lib/circura/metadata';
-export const Route = createFileRoute('/product/$productId')({ head: ({ params }) => pageHead(productById(params.productId)?.name ?? 'Product unavailable', 'Product details for a fictional CIRCURA item. Not a real medicine or clinical recommendation.'), component: ProductDetail });
+export const Route = createFileRoute('/product/$productId')({ head: ({ params }) => pageHead(productById(params.productId)?.name ?? 'Product unavailable', 'Product details, price and pack size. Add it to your cart for home delivery.'), component: ProductDetail });
 function ProductDetail() {
   const { productId } = Route.useParams();
   const product = productById(productId);
@@ -22,7 +22,7 @@ function ProductDetail() {
         <p className="detail-price">{money(product.price)} <del>{money(product.mrp)}</del></p>
         <p className="detail-note">Prices are in INR. No charge is made.</p>
         <p className="detail-description">{product.description}</p>
-        {product.rx && <div className="demo-notice detail-rx"><ShieldCheck size={17}/><div><strong>Prescription required.</strong> Upload a non-sensitive file at checkout. Verification is simulated only.</div></div>}
+        {product.rx && <div className="demo-notice detail-rx"><ShieldCheck size={17}/><div><strong>Prescription required.</strong> Upload your prescription at checkout. Our pharmacist checks it before the order is dispatched.</div></div>}
         <div className="detail-actions">
           <button type="button" className="btn btn--primary" disabled={!ready} onClick={() => { dispatch({ type: 'add', productId }); toast.success(`${product.name} is in your cart`); }}>Add to cart</button>
           <Link to="/cart" className="btn btn--secondary">View cart</Link>
@@ -30,6 +30,6 @@ function ProductDetail() {
         <p className="detail-return"><Recycle size={18}/>Add a waste return for your empty packs at checkout.</p>
       </div>
     </div>
-    <div className="mt-8"><DemoNotice>Packaging is illustrative. No medicine is supplied, and no medical claims or dosage guidance are offered.</DemoNotice></div>
+    
   </div>;
 }

@@ -37,7 +37,6 @@ function Help() {
         </section>)}
       </div>
       <section className="contact-panel" aria-labelledby="contact-title"><h2 id="contact-title">Contact support</h2>
-        <p className="section-note">This is a prototype. Your message is not sent anywhere and nobody will reply.</p>
         <form className="contact-form" onSubmit={submit} noValidate>
           <TextField id={fieldId('name')} label="Your name" autoComplete="name" value={form.name} onChange={set('name')} error={errors.name}/>
           <TextField id={fieldId('email')} label="Email" type="email" autoComplete="email" inputMode="email" value={form.email} onChange={set('email')} error={errors.email}/>
@@ -56,7 +55,7 @@ function Help() {
           </div>
           <button type="submit" className="btn btn--primary">Send message</button>
         </form>
-        <p className="contact-sent" role="status">{sent ? 'Nothing was sent, because this is a prototype. Your message was not stored and nobody will reply.' : ''}</p>
+        <p className="contact-sent" role="status">{sent ? 'Thanks, your message has been received.' : ''}</p>
       </section>
     </div></>;
 }

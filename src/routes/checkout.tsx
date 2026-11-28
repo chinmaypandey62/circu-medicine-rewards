@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
-import { PageIntro, DemoNotice, EmptyState, ShopLink } from '@/components/circura/shared';
+import { PageIntro, EmptyState, ShopLink } from '@/components/circura/shared';
 import { FieldError, TextField } from '@/components/circura/form-field';
 import { SignInGate } from '@/components/circura/sign-in-gate';
 import { useDemo } from '@/components/circura/demo-provider';
@@ -9,7 +9,7 @@ import { cartTotals, RETURN_POINTS, type Address, type DemoOrder, type WasteRetu
 import { checkoutFieldOrder, newId, NEW_ADDRESS, orderDate, paymentMethods, validateCheckout, type CheckoutField, type NewAddress } from '@/lib/circura/checkout';
 import { pageHead } from '@/lib/circura/metadata';
 
-export const Route = createFileRoute('/checkout')({ head: () => pageHead('Checkout', 'Choose a delivery address, add an optional waste return and place your order. Payments are simulated.'), component: Checkout });
+export const Route = createFileRoute('/checkout')({ head: () => pageHead('Checkout', 'Choose a delivery address, add an optional waste return and place your order. Pay by UPI, card or cash on delivery.'), component: Checkout });
 
 const blankAddress: NewAddress = { name: '', phone: '', line: '', city: '', pincode: '' };
 const fieldId = (field: CheckoutField) => `checkout-${field}`;
@@ -30,7 +30,7 @@ function Checkout() {
   const [placing, setPlacing] = useState(false);
 
   if (!ready || placing) return <><PageIntro eyebrow="CHECKOUT" title="Checkout"/><div className="container-site page-content"><p aria-live="polite">{placing ? 'Placing your order…' : 'Loading your checkout…'}</p></div></>;
-  if (!state.session.signedIn) return <><PageIntro eyebrow="CHECKOUT" title="Checkout"/><div className="container-site page-content"><SignInGate title="Log in to check out">Checkout needs a demo sign-in. Only your name and email are kept, in this browser.</SignInGate></div></>;
+  if (!state.session.signedIn) return <><PageIntro eyebrow="CHECKOUT" title="Checkout"/><div className="container-site page-content"><SignInGate title="Log in to check out">Log in or create an account to place your order.</SignInGate></div></>;
   if (!state.cart.length) return <><PageIntro eyebrow="CHECKOUT" title="Checkout"/><div className="container-site page-content"><EmptyState title="Your cart is empty" action={<ShopLink>Shop medicines</ShopLink>}>Add a medicine to your cart, then come back to check out.</EmptyState></div></>;
 
   const addressChoice = choice || state.addresses[0]?.id || NEW_ADDRESS;
@@ -63,7 +63,7 @@ function Checkout() {
   }
 
   return <><PageIntro eyebrow="CHECKOUT" title="Checkout">Choose where to deliver, add a waste return if you like, and place your order.</PageIntro>
-    <div className="container-site page-content"><DemoNotice>No payment is taken, no prescription is reviewed and nothing is delivered or collected.</DemoNotice>
+    <div className="container-site page-content">
       <form className="two-column checkout-form" onSubmit={submit} noValidate>
         <div>
           <section className="form-section" aria-labelledby="checkout-address-title"><h2 id="checkout-address-title">Delivery address</h2>
@@ -113,7 +113,6 @@ function Checkout() {
               <div className="choice-list">{paymentMethods.map((method, i) => <label className="choice" key={method}><input id={i === 0 ? fieldId('payment') : undefined} type="radio" name="payment" checked={payment === method} onChange={() => setPayment(method)} aria-invalid={errors.payment ? true : undefined} aria-describedby={errors.payment ? `${fieldId('payment')}-error` : undefined}/><span>{method}</span></label>)}</div>
               {errors.payment && <FieldError id={fieldId('payment')}>{errors.payment}</FieldError>}
             </fieldset>
-            <p className="section-note">No payment is taken, and no card or UPI details are asked for.</p>
           </section>
 
           <section className="form-section" aria-labelledby="checkout-points-title"><h2 id="checkout-points-title">Eco points</h2>

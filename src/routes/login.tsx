@@ -8,7 +8,7 @@ import { pageHead } from '@/lib/circura/metadata';
 
 export const Route = createFileRoute('/login')({
   validateSearch: (search: Record<string, unknown>): { redirect?: string } => (typeof search['redirect'] === 'string' ? { redirect: search['redirect'] } : {}),
-  head: () => pageHead('Log in', 'Log in to CIRCURA with a demo sign-in. Only your name and email are kept, in this browser.'),
+  head: () => pageHead('Log in', 'Log in to CIRCURA to order medicines, book returns and use your Eco points.'),
   component: Login,
 });
 
@@ -32,7 +32,7 @@ function Login() {
   return <><PageIntro eyebrow="YOUR ACCOUNT" title="Log in">Log in to check out, book returns and see your Eco wallet.</PageIntro>
     <div className="container-site page-content"><form className="auth-card" onSubmit={submit} noValidate>
       <TextField id="login-email" label="Email" type="email" autoComplete="email" inputMode="email" value={email} onChange={setEmail} error={errors.email} />
-      <TextField id="login-password" label="Password" type="password" autoComplete="current-password" value={password} onChange={setPassword} error={errors.password} hint="At least 6 characters. It is checked and then discarded, never stored." />
+      <TextField id="login-password" label="Password" type="password" autoComplete="current-password" value={password} onChange={setPassword} error={errors.password} hint="At least 6 characters." />
       <button type="submit" className="btn btn--primary">Log in</button>
       <p className="auth-switch">New to CIRCURA? <Link to="/signup" search={redirect ? { redirect } : {}} className="link">Sign up</Link></p>
     </form></div></>;

@@ -1,12 +1,12 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import { PageIntro, DemoNotice, ProductCard, EmptyState } from '@/components/circura/shared';
+import { PageIntro, ProductCard, EmptyState } from '@/components/circura/shared';
 import { categories, filterProducts } from '@/lib/circura/catalogue';
 import { pageHead } from '@/lib/circura/metadata';
 export const Route = createFileRoute('/shop')({
   validateSearch: (search: Record<string, unknown>): { q?: string; category?: string } => ({ ...(typeof search['q'] === 'string' ? { q: search['q'] } : {}), ...(typeof search['category'] === 'string' ? { category: search['category'] } : {}) }),
-  head: () => pageHead('Shop medicines', 'Browse CIRCURA medicines and wellness essentials by name or category. This is a prototype: every product is fictional and no order is real.'), component: Shop,
+  head: () => pageHead('Shop medicines', 'Browse CIRCURA medicines and wellness essentials by name or category. Search by name or start from a category.'), component: Shop,
 });
 function Shop() {
   const { q = '', category = '' } = Route.useSearch();
@@ -18,7 +18,6 @@ function Shop() {
   return <>
     <PageIntro eyebrow="SHOP" title="Shop medicines and essentials">Search by name or choose a category.</PageIntro>
     <div className="container-site page-content">
-      <DemoNotice>These are fictional products, not real medicines. No medical claims, recommendations, or dosage advice are provided.</DemoNotice>
       <form className="shop-search" role="search" onSubmit={e => e.preventDefault()}>
         <label className="field-label" htmlFor="shop-search">Search the catalogue</label>
         <div className="shop-search__row">

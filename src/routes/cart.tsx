@@ -1,18 +1,17 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Trash2, Recycle } from 'lucide-react';
-import { PageIntro, DemoNotice, QuantityControl, EmptyState, ShopLink } from '@/components/circura/shared';
+import { PageIntro, QuantityControl, EmptyState, ShopLink } from '@/components/circura/shared';
 import { useDemo } from '@/components/circura/demo-provider';
 import { productById, money } from '@/lib/circura/catalogue';
 import { cartTotals } from '@/lib/circura/state';
 import { pageHead } from '@/lib/circura/metadata';
-export const Route = createFileRoute('/cart')({ head: () => pageHead('Your cart', 'Review your CIRCURA cart, change quantities and go to checkout. This is a prototype: no payment is taken and nothing is delivered.'), component: Cart });
+export const Route = createFileRoute('/cart')({ head: () => pageHead('Your cart', 'Review your CIRCURA cart, change quantities and go to checkout. Free delivery on orders from ₹499.'), component: Cart });
 function Cart() {
   const { state, dispatch, ready } = useDemo();
   const totals = cartTotals(state.cart);
   return <>
     <PageIntro eyebrow="CART" title="Your cart">Check your items, then go to checkout.</PageIntro>
     <div className="container-site page-content">
-      <DemoNotice>No medicines are purchased and no payment is collected.</DemoNotice>
       {!ready ? <p className="py-10" aria-live="polite">Loading your cart…</p> : !state.cart.length ? <EmptyState title="Your cart is empty" action={<ShopLink/>}>Add a medicine or essential from the shop to get started.</EmptyState> : <div className="two-column">
         <div>
           {state.cart.map(line => {
@@ -40,7 +39,6 @@ function Cart() {
           <p className="summary-note">Delivery is free on orders of ₹499 or more.</p>
           <div className="summary-line summary-total"><span>Total</span><span>{money(totals.total)}</span></div>
           <Link to="/checkout" className="btn btn--primary summary-submit">Go to checkout</Link>
-          <p className="summary-note summary-note--center">No real payment or delivery</p>
           <div className="summary-return"><Recycle size={18}/>Add a waste return at checkout and earn Eco points.</div>
         </aside>
       </div>}

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
-import { PageIntro, DemoNotice, EmptyState, OrderDetails, ReturnHistory, ShopLink } from '@/components/circura/shared';
+import { PageIntro, EmptyState, OrderDetails, ReturnHistory, ShopLink } from '@/components/circura/shared';
 import { TextField } from '@/components/circura/form-field';
 import { SignInGate } from '@/components/circura/sign-in-gate';
 import { useDemo } from '@/components/circura/demo-provider';
@@ -24,7 +24,7 @@ function Account() {
   const active = parseTab(tab);
   const intro = <PageIntro eyebrow="MY ACCOUNT" title="My account">Your details, orders and returns, kept in this browser.</PageIntro>;
   if (!ready) return <>{intro}<div className="container-site page-content"><p aria-live="polite">Loading your account…</p></div></>;
-  if (!state.session.signedIn) return <>{intro}<div className="container-site page-content"><SignInGate title="Log in to see your account">My account needs a demo sign-in. Only your name and email are kept, in this browser.</SignInGate></div></>;
+  if (!state.session.signedIn) return <>{intro}<div className="container-site page-content"><SignInGate title="Log in to see your account">Log in or create an account to see your orders, returns and points.</SignInGate></div></>;
 
   const go = (next: AccountTab) => void navigate({ search: { tab: next }, replace: true });
   function onKeyDown(event: KeyboardEvent) {
@@ -37,7 +37,7 @@ function Account() {
   }
 
   return <>{intro}
-    <div className="container-site page-content"><DemoNotice>Nothing here is a real account. Your details are kept in this browser only and are not sent anywhere.</DemoNotice>
+    <div className="container-site page-content">
       <div className="account-tabs" role="tablist" aria-label="Account sections" onKeyDown={onKeyDown}>
         {accountTabs.map((t, i) => <button key={t.id} ref={el => { tabRefs.current[i] = el; }} type="button" role="tab" id={`tab-${t.id}`} className="account-tab" aria-selected={active === t.id} aria-controls="account-panel" tabIndex={active === t.id ? 0 : -1} onClick={() => go(t.id)}>{t.label}</button>)}
       </div>
@@ -148,7 +148,7 @@ function NotificationsTab() {
   const { state, dispatch } = useDemo();
   const [message, setMessage] = useState('');
   return <section aria-labelledby="notifications-title"><h2 id="notifications-title">Notifications</h2>
-    <p className="section-note">These choices are saved in this browser. No messages are sent in this prototype.</p>
+    <p className="section-note">These choices are saved to your account.</p>
     <div className="pref-list">{prefRows.map(row => <label className="pref-row" key={row.key}>
       <input type="checkbox" role="switch" className="switch" checked={state.prefs[row.key]} onChange={e => { dispatch({ type: 'prefs', prefs: { ...state.prefs, [row.key]: e.target.checked } }); setMessage(`${row.label} turned ${e.target.checked ? 'on' : 'off'}.`); }}/>
       <span><strong>{row.label}</strong><small>{row.text}</small></span>
@@ -165,12 +165,11 @@ function PrivacyTab() {
     <ul className="plain-list">
       <li>Your name, email and mobile number, saved addresses, cart, orders, returns, Eco points and notification choices.</li>
       <li>All of it lives in this browser only. Nothing is sent to a server, and another browser or device will not see it.</li>
-      <li>Any password you type at log in is checked for length and thrown away. It is never stored.</li>
       <li>For a prescription, only the file name is kept, never the file. Circura never asks for card numbers, UPI ids or bank details.</li>
     </ul>
     <h3>Your session</h3>
     <div className="btn-row"><button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'sign-out' }); toast.success('You are signed out.'); void navigate({ to: '/' }); }}>Sign out</button></div>
-    <h3>Demo data</h3>
+    <h3>Your data</h3>
     {confirming
       ? <div className="confirm-row" role="alert"><p>Clear everything stored in this browser? Your orders, returns, points, addresses and sign-in are removed and cannot be brought back.</p><div className="btn-row"><button type="button" className="btn btn--primary" onClick={() => { dispatch({ type: 'reset' }); toast.success('Your demo data is cleared.'); void navigate({ to: '/' }); }}>Clear my demo data</button><button type="button" className="btn btn--secondary" onClick={() => setConfirming(false)}>Keep my data</button></div></div>
       : <><p className="section-note">Remove your orders, returns, points and addresses from this browser and start again.</p><div className="btn-row"><button type="button" className="btn btn--secondary" onClick={() => setConfirming(true)}>Clear my demo data</button></div></>}

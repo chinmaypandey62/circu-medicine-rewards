@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { CheckCircle2 } from 'lucide-react';
-import { PageIntro, DemoNotice, EmptyState, ShopLink } from '@/components/circura/shared';
+import { PageIntro, EmptyState, ShopLink } from '@/components/circura/shared';
 import { useDemo } from '@/components/circura/demo-provider';
 import { money, productById } from '@/lib/circura/catalogue';
 import { RETURN_POINTS } from '@/lib/circura/state';
 import { pageHead } from '@/lib/circura/metadata';
 
-export const Route = createFileRoute('/order/$orderId')({ head: () => pageHead('Order confirmed', 'Your CIRCURA order is confirmed. Payments, delivery and collection are simulated.'), component: OrderConfirmation });
+export const Route = createFileRoute('/order/$orderId')({ head: () => pageHead('Order confirmed', 'Your CIRCURA order is confirmed. Track it, and any waste return, from your account.'), component: OrderConfirmation });
 
 function OrderConfirmation() {
   const { orderId } = Route.useParams();
@@ -20,7 +20,7 @@ function OrderConfirmation() {
     <p className="eyebrow">ORDER CONFIRMED</p>
     <h1>Thank you for your order</h1>
     <p className="confirmation-id" aria-live="polite">Order number <strong>{order.id}</strong> · {order.date}</p>
-    <DemoNotice>No payment was taken and nothing will be delivered or collected.</DemoNotice>
+    
     <div className="confirmation-body">
       <section aria-labelledby="order-items-title"><h2 id="order-items-title">Items</h2>
         {order.items.map(line => { const product = productById(line.productId); return <div className="summary-line" key={line.productId}><span>{product?.name ?? line.productId} × {line.quantity}</span><span>{money((product?.price ?? 0) * line.quantity)}</span></div>; })}

@@ -17,6 +17,7 @@ import { DemoProvider } from "@/components/circura/demo-provider";
 import { SiteHeader, SiteFooter } from "@/components/circura/site-shell";
 import { PageIntro } from "@/components/circura/shared";
 import { kitImport } from "@/lib/circura/kit";
+import { setupReveals } from "@/lib/circura/reveal";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 
@@ -81,13 +82,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Circura: online pharmacy with medicine take-back" },
-      { name: "description", content: "Prototype of an online pharmacy for Indian households that collects empty medicine packs and sealed expired tablets with your next delivery and rewards verified returns with Eco points." },
+      { name: "description", content: "Online pharmacy for Indian households that collects empty medicine packs and sealed expired tablets with your next delivery and rewards verified returns with Eco points." },
       { name: "author", content: "Circura" },
       { name: "theme-color", content: "#244B3C" },
       { name: "site-kind", content: "other" },
       { name: "page-type", content: "product" },
       { property: "og:title", content: "Circura: online pharmacy with medicine take-back" },
-      { property: "og:description", content: "Order medicines, hand empty packs and sealed expired tablets to the rider, earn Eco points. A prototype for India." },
+      { property: "og:description", content: "Order medicines, hand empty packs and sealed expired tablets to the rider, earn Eco points." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -128,6 +129,8 @@ function RootComponent() {
   const pathname = useLocation({ select: l => l.pathname });
   // the hover, press and hero-entrance layer, loaded after hydration so it never edits markup React is still matching
   useEffect(() => { void kitImport('/assets/motion/motion.js'); }, []);
+  // scroll reveals where the browser has no CSS view timelines; runs again after each page change
+  useEffect(() => setupReveals(), [pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>

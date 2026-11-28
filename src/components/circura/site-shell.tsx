@@ -81,7 +81,7 @@ export function SiteHeader() {
   return <header className={`nav${overHero ? ' nav--over' : ''}`}>
     <div className="wrap nav__bar">
       <a href="#main-content" className="skip-link">Skip to content</a>
-      <div className="nav__brand"><Wordmark/><span className="nav__tag">Prototype</span></div>
+      <div className="nav__brand"><Wordmark/></div>
       <nav className="nav__links" aria-label="Main">
         {barLinks.map(link => link.to === '/shop'
           ? <div className="nav__item nav__item--mega" key={link.to} ref={megaRef} onMouseEnter={() => setMega(m => m ?? 'hover')} onMouseLeave={() => setMega(m => m === 'hover' ? null : m)}>
@@ -121,7 +121,6 @@ function FooterLinks() {
     </div>
     <div className="footer__legal">
       <span>© 2026 Circura</span>
-      <span>Prototype for usability testing: no real medicines, payments or waste pickups. Not a licensed pharmacy and no medical advice.</span>
     </div>
   </div>;
 }

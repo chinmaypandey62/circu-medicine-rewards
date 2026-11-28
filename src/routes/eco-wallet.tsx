@@ -1,22 +1,22 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { PageIntro, DemoNotice } from '@/components/circura/shared';
+import { PageIntro } from '@/components/circura/shared';
 import { SignInGate } from '@/components/circura/sign-in-gate';
 import { useDemo } from '@/components/circura/demo-provider';
 import { pendingPoints, RETURN_POINTS } from '@/lib/circura/state';
 import { returnImpact } from '@/lib/circura/returns';
 import { pageHead } from '@/lib/circura/metadata';
 
-export const Route = createFileRoute('/eco-wallet')({ head: () => pageHead('Eco Wallet', 'See your Eco points, how they are earned and where to use them. Points are simulated.'), component: EcoWallet });
+export const Route = createFileRoute('/eco-wallet')({ head: () => pageHead('Eco Wallet', 'See your Eco points, how they are earned and where to use them. 1 point takes ₹1 off your next order.'), component: EcoWallet });
 
 const signed = (points: number) => `${points > 0 ? '+' : points < 0 ? '−' : ''}${Math.abs(points)}`;
 
 function EcoWallet() {
   const { state, ready } = useDemo();
   if (!ready) return <><PageIntro eyebrow="ECO WALLET" title="Eco Wallet"/><div className="container-site page-content"><p aria-live="polite">Loading your wallet…</p></div></>;
-  if (!state.session.signedIn) return <><PageIntro eyebrow="ECO WALLET" title="Eco Wallet"/><div className="container-site page-content"><SignInGate title="Log in to see your wallet">Your Eco Wallet needs a demo sign-in. Only your name and email are kept, in this browser.</SignInGate></div></>;
+  if (!state.session.signedIn) return <><PageIntro eyebrow="ECO WALLET" title="Eco Wallet"/><div className="container-site page-content"><SignInGate title="Log in to see your wallet">Log in or create an account to see your points.</SignInGate></div></>;
   const impact = returnImpact(state.returns);
   return <><PageIntro eyebrow="ECO WALLET" title="Eco Wallet">Points you earn from verified waste returns, and where you can use them.</PageIntro>
-    <div className="container-site page-content"><DemoNotice>Points have no cash value and nothing is paid out. Balances are simulated.</DemoNotice>
+    <div className="container-site page-content">
       <div className="balance-grid">
         <div className="balance-card"><div className="balance-label">Available</div><div className="balance-value">{state.available} <span>points</span></div><p>Ready to use at checkout</p></div>
         <div className="balance-card"><div className="balance-label">Pending</div><div className="balance-value">{pendingPoints(state)} <span>points</span></div><p>Credited when a partner verifies the return</p></div>
