@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "site-kind", content: "other" },
       { name: "page-type", content: "product" },
       { property: "og:title", content: "Circura: online pharmacy with medicine take-back" },
-      { property: "og:description", content: "Order medicines, hand old strips and cartons to the rider, earn Eco points. A prototype for India." },
+      { property: "og:description", content: "Order medicines, hand empty packs and sealed expired tablets to the rider, earn Eco points. A prototype for India." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

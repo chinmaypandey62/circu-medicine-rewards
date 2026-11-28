@@ -1,6 +1,6 @@
-import { Link } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
-import { ShoppingBag, Menu, X } from 'lucide-react';
+import { Link, useLocation } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
+import { ShoppingBag, Menu, X, ChevronDown } from 'lucide-react';
 import { useDemo } from './demo-provider';
 import { categories, products } from '@/lib/circura/catalogue';
 import logo from '@/assets/circura-logo.webp';
@@ -13,39 +13,76 @@ export function Wordmark({ className = 'nav__logo' }: { className?: string }) {
   return <Link to="/" className={className} aria-label="Circura home"><img src={logo} alt="Circura" width={473} height={112}/></Link>;
 }
 
-function ShopPanel() {
-  return <div className="mega" role="group" aria-label="Medicine categories">
+function ShopPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return <div id="shop-categories" className="mega" data-open={open} hidden={!open}>
     <div className="mega__inner">
-      {categories.map(category => <Link key={category} to="/shop" search={{ category }} className="mega__link">{category}<span>{products.filter(p => p.category === category).length} products</span></Link>)}
-      <Link to="/shop" className="mega__link mega__link--all">All medicines and essentials<span>{products.length} products</span></Link>
+      {categories.map(category => <Link key={category} to="/shop" search={{ category }} className="mega__link" onClick={onClose}>{category}<span>{products.filter(p => p.category === category).length} products</span></Link>)}
+      <Link to="/shop" className="mega__link mega__link--all" onClick={onClose}>All medicines and essentials<span>{products.length} products</span></Link>
     </div>
   </div>;
 }
 
 export function SiteHeader() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);       // the mobile sheet
+  const [mega, setMega] = useState(false);       // the shop categories panel
   const { state } = useDemo();
   const count = state.cart.reduce((sum, l) => sum + l.quantity, 0);
-  useEffect(() => { document.documentElement.classList.toggle('menu-open', open); }, [open]);
+  const pathname = useLocation({ select: l => l.pathname });
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const megaRef = useRef<HTMLDivElement>(null);
+  const megaButtonRef = useRef<HTMLButtonElement>(null);
+
+  // close both on navigation
+  useEffect(() => { setOpen(false); setMega(false); }, [pathname]);
+
+  // the sheet: the page behind is inert, focus moves into it and back to the toggle, Escape or a wide screen closes it
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.toggle('menu-open', open);
+    const behind = [document.getElementById('main-content'), document.querySelector('footer')].filter(Boolean) as HTMLElement[];
+    behind.forEach(el => { el.inert = open; });
+    if (!open) return;
+    document.querySelector<HTMLElement>('#mobile-navigation a')?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); toggleRef.current?.focus(); } };
+    const wide = window.matchMedia('(min-width: 1200px)');
+    const onWide = () => { if (wide.matches) setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    return () => { document.removeEventListener('keydown', onKey); wide.removeEventListener('change', onWide); behind.forEach(el => { el.inert = false; }); };
+  }, [open]);
+
+  // the categories panel: Escape returns focus to its button, a click outside closes it
+  useEffect(() => {
+    if (!mega) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMega(false); megaButtonRef.current?.focus(); } };
+    const onDown = (e: PointerEvent) => { if (!megaRef.current?.contains(e.target as Node)) setMega(false); };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
+  }, [mega]);
+
   return <header className="nav">
     <div className="wrap nav__bar">
       <a href="#main-content" className="skip-link">Skip to content</a>
       <Wordmark/>
       <nav className="nav__links" aria-label="Main">
-        {navigation.map(link => <div className={`nav__item${link.to === '/shop' ? ' nav__item--mega' : ''}`} key={link.to}>
-          <Link to={link.to} className="nav__link" activeOptions={{ exact: link.to === '/' }}>{link.label}</Link>
-          {link.to === '/shop' && <ShopPanel/>}
-        </div>)}
+        {navigation.map(link => link.to === '/shop'
+          ? <div className="nav__item nav__item--mega" key={link.to} ref={megaRef} onMouseEnter={() => setMega(true)} onMouseLeave={() => setMega(false)}>
+              <Link to={link.to} className="nav__link">{link.label}</Link>
+              <button type="button" ref={megaButtonRef} className="nav__more" aria-expanded={mega} aria-controls="shop-categories" aria-label="Medicine categories" onClick={() => setMega(m => !m)}><ChevronDown size={16} strokeWidth={2}/></button>
+              <ShopPanel open={mega} onClose={() => setMega(false)}/>
+            </div>
+          : <div className="nav__item" key={link.to}><Link to={link.to} className="nav__link" activeOptions={{ exact: link.to === '/' }}>{link.label}</Link></div>)}
       </nav>
       <div className="nav__actions">
         <Link to="/cart" className="nav__icon" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}><ShoppingBag size={22} strokeWidth={1.7}/>{count > 0 && <span className="nav__count">{count}</span>}</Link>
-        <button type="button" className="nav__icon nav__toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <X size={24}/> : <Menu size={24}/>}</button>
+        <button type="button" ref={toggleRef} className="nav__icon nav__toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <X size={24}/> : <Menu size={24}/>}</button>
       </div>
     </div>
-    {open && <nav id="mobile-navigation" className="nav__sheet" aria-label="Menu">
-      {navigation.map(link => <Link key={link.to} to={link.to} className="nav__sheet-link" activeOptions={{ exact: link.to === '/' }} onClick={() => setOpen(false)}>{link.label}</Link>)}
-      <Link to="/cart" className="nav__sheet-link" onClick={() => setOpen(false)}>Cart{count > 0 ? ` (${count})` : ''}</Link>
-    </nav>}
+    <nav id="mobile-navigation" className="nav__sheet" aria-label="Menu" hidden={!open}>
+      {navigation.map(link => <Link key={link.to} to={link.to} className="nav__sheet-link" activeOptions={{ exact: link.to === '/' }}>{link.label}</Link>)}
+      <Link to="/cart" className="nav__sheet-link">Cart{count > 0 ? ` (${count})` : ''}</Link>
+    </nav>
   </header>;
 }
 
@@ -70,7 +107,7 @@ export function SiteFooter({ closing = false }: { closing?: boolean }) {
     <div className="wrap">
       <div className="closing__cta">
         <h2 id="close-h">Care comes full circle.</h2>
-        <p>Order your medicines, add a waste return at checkout, and hand the old ones to the rider between 9 am and 6 pm.</p>
+        <p>Order your medicines, add a waste return at checkout, and hand the rider your empty packs and sealed expired tablets between 9 am and 6 pm.</p>
         <Link to="/shop" className="btn btn--primary">Shop medicines</Link>
       </div>
       <FooterLinks/>

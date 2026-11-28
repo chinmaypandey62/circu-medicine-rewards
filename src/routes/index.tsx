@@ -21,7 +21,7 @@ import { kitImport } from '@/lib/circura/kit';
 import hero from '@/assets/circura-care.webp';
 
 export const Route = createFileRoute('/')({
-  head: () => pageHead('Online pharmacy with medicine take-back', 'Order medicines for your home, hand expired strips and empty cartons to the rider when the order arrives, and earn Eco points for every verified return.'),
+  head: () => pageHead('Online pharmacy with medicine take-back', 'Order medicines for your home, hand the rider empty medicine packs and sealed expired tablets when the order arrives, and earn Eco points for every verified return.'),
   component: Home,
 });
 
@@ -95,7 +95,7 @@ function Home() {
         <div className="hero-text">
           <p className="hero__notice">A prototype for usability testing: no real orders, payments or pickups</p>
           <h1 id="hero-h">Online pharmacy with take-back</h1>
-          <p className="hero__lead">Order medicines and everyday essentials for your home. When the order arrives, hand the rider your expired strips and empty cartons, and earn Eco points.</p>
+          <p className="hero__lead">Order medicines and everyday essentials for your home. When the order arrives, hand the rider your empty medicine packs and sealed expired tablets, and earn Eco points.</p>
           <div className="btn-row">
             <Link to="/shop" className="btn btn--primary">Shop medicines</Link>
             <a href="#returns" className="btn btn--secondary">See what we collect</a>
@@ -103,7 +103,7 @@ function Home() {
         </div>
         <ul className="hero__facts" aria-label="Delivery and returns">
           <li><strong>Free delivery</strong> from ₹499</li>
-          <li><strong>Old medicines</strong> collected at the door</li>
+          <li><strong>Empty packs</strong> collected at the door</li>
           <li><strong>3 slots</strong> from 9 am to 6 pm</li>
           <li><strong>1 point = ₹1</strong> on your next order</li>
         </ul>
@@ -130,10 +130,12 @@ function Home() {
     <section className="section section--dark statement" id="how" data-moment="word-highlight" aria-labelledby="how-h">
       <div className="wrap">
         <h2 id="how-h" className="t-label">Returns travel back with your delivery</h2>
-        <p className="mo-wh__text">Expired strips and empty cartons go back with the rider who brings your next order. Our partner checks the bag, sends it for authorised disposal, and the points reach your <strong>Eco Wallet</strong>.</p>
+        {/* the moment splits these words into spans; screen readers get the plain copy beside it */}
+        <p className="sr-only">Empty cartons, empty blister packs and sealed expired tablets go back with the rider who brings your next order. Our partner checks the bag, sends it for authorised disposal, and the points reach your Eco Wallet.</p>
+        <p className="mo-wh__text" aria-hidden="true">Empty cartons, empty blister packs and sealed expired tablets go back with the rider who brings your next order. Our partner checks the bag, sends it for authorised disposal, and the points reach your <strong>Eco Wallet</strong>.</p>
         <ol className="steps">
           <li><span className="steps__n">1</span><h3>Order medicines online</h3><p>Search, add to cart and pay. Items that need a prescription ask you to upload it before the order is placed.</p></li>
-          <li><span className="steps__n">2</span><h3>Hand old medicines to the rider</h3><p>Tick “Add a waste return” at checkout, choose a collection slot, and hand the packed bag over when the order arrives.</p></li>
+          <li><span className="steps__n">2</span><h3>Hand the return bag to the rider</h3><p>Tick “Add a waste return” at checkout, choose a collection slot, and hand the packed bag over when the order arrives.</p></li>
           <li><span className="steps__n">3</span><h3>Eco points after the bag is checked</h3><p>Points show as pending until the partner verifies the bag, then move to available for your next order.</p></li>
         </ol>
       </div>
