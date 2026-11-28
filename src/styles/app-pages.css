@@ -33,6 +33,7 @@
 /* Order confirmation */
 .order-confirmation { max-width: 760px; margin-inline: auto; }
 .order-confirmation .eyebrow { margin-bottom: 8px; }
+.order-confirmation .demo-notice { margin-top: 20px; text-align: left; }
 .confirmation-id { margin-top: 12px; font-size: 16px; }
 .confirmation-body { text-align: left; display: grid; gap: 32px; margin-top: 36px; }
 .confirmation-body h2 { font-size: 19px; color: var(--ink); margin-bottom: 8px; }
