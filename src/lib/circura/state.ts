@@ -1,0 +1,79 @@
+import { z } from 'zod';
+import { productById } from './catalogue';
+
+const addressSchema = z.object({ id: z.string(), label: z.string(), name: z.string(), phone: z.string(), line: z.string(), city: z.string(), pincode: z.string() });
+const cartLineSchema = z.object({ productId: z.string(), quantity: z.number().int().min(1).max(99) });
+const returnSchema = z.object({ id: z.string(), orderId: z.string(), types: z.array(z.string()), slot: z.string(), address: addressSchema, points: z.number().nonnegative(), status: z.enum(['Scheduled', 'Verified']), date: z.string() });
+const orderSchema = z.object({ id: z.string(), date: z.string(), items: z.array(cartLineSchema), address: addressSchema, payment: z.string(), prescription: z.string(), subtotal: z.number(), shipping: z.number(), redeemed: z.number(), total: z.number(), status: z.enum(['Confirmed', 'Delivered']), returnId: z.string() });
+const transactionSchema = z.object({ id: z.string(), title: z.string(), date: z.string(), points: z.number(), status: z.enum(['Available', 'Pending', 'Redeemed']) });
+export const stateSchema = z.object({ version: z.literal(1), cart: z.array(cartLineSchema), profile: z.object({ name: z.string(), email: z.string(), phone: z.string() }), addresses: z.array(addressSchema), orders: z.array(orderSchema), returns: z.array(returnSchema), available: z.number().nonnegative(), redeemed: z.number().nonnegative(), transactions: z.array(transactionSchema) });
+export type Address = z.infer<typeof addressSchema>;
+export type CartLine = z.infer<typeof cartLineSchema>;
+export type WasteReturn = z.infer<typeof returnSchema>;
+export type DemoOrder = z.infer<typeof orderSchema>;
+export type DemoState = z.infer<typeof stateSchema>;
+export const sampleAddress: Address = { id: 'ADDR-DEMO-1', label: 'Sample home', name: 'Aarav Mehta', phone: '9000000000', line: '12, Sample Garden Road', city: 'Bengaluru', pincode: '560001' };
+export const initialState: DemoState = {
+  version: 1, cart: [], profile: { name: 'Aarav Mehta', email: 'aarav@example.com', phone: '9000000000' }, addresses: [sampleAddress], orders: [],
+  returns: [{ id: 'RET-DEMO-001', orderId: '', types: ['Empty medicine cartons'], slot: 'Sample collection slot · 9:00 am – 12:00 pm', address: sampleAddress, points: 80, status: 'Scheduled', date: 'Sample starting balance' }],
+  available: 240, redeemed: 60,
+  transactions: [
+    { id: 'TX-SEED-1', title: 'Sample welcome rewards', date: 'Sample starting balance', points: 240, status: 'Available' },
+    { id: 'RET-DEMO-001', title: 'Sample waste return', date: 'Sample starting balance', points: 80, status: 'Pending' },
+    { id: 'TX-SEED-3', title: 'Sample previous redemption', date: 'Sample starting balance', points: -60, status: 'Redeemed' },
+  ],
+};
+export function cartTotals(cart: CartLine[], available = 0, useRewards = false) {
+  const subtotal = cart.reduce((sum, line) => sum + (productById(line.productId)?.price ?? 0) * line.quantity, 0);
+  const shipping = subtotal === 0 || subtotal >= 499 ? 0 : 40;
+  const redeemed = useRewards ? Math.min(available, 100, Math.floor(subtotal * 0.2)) : 0;
+  return { subtotal, shipping, redeemed, total: subtotal + shipping - redeemed };
+}
+export type Action =
+  | { type: 'hydrate'; state: DemoState }
+  | { type: 'add'; productId: string }
+  | { type: 'quantity'; productId: string; quantity: number }
+  | { type: 'remove'; productId: string }
+  | { type: 'profile'; profile: DemoState['profile'] }
+  | { type: 'save-address'; address: Address }
+  | { type: 'delete-address'; id: string }
+  | { type: 'order'; order: DemoOrder; wasteReturn?: WasteReturn }
+  | { type: 'return'; wasteReturn: WasteReturn }
+  | { type: 'verify'; id: string }
+  | { type: 'deliver'; id: string };
+function addReturn(state: DemoState, wasteReturn: WasteReturn): DemoState {
+  if (state.returns.some(r => r.id === wasteReturn.id)) return state;
+  return { ...state, returns: [wasteReturn, ...state.returns], transactions: [{ id: wasteReturn.id, title: `Waste return · ${wasteReturn.id}`, points: wasteReturn.points, date: wasteReturn.date, status: 'Pending' }, ...state.transactions] };
+}
+export function reducer(state: DemoState, action: Action): DemoState {
+  switch (action.type) {
+    case 'hydrate': return action.state;
+    case 'add': {
+      if (!productById(action.productId)) return state;
+      const found = state.cart.find(l => l.productId === action.productId);
+      return { ...state, cart: found ? state.cart.map(l => l.productId === action.productId ? { ...l, quantity: Math.min(99, l.quantity + 1) } : l) : [...state.cart, { productId: action.productId, quantity: 1 }] };
+    }
+    case 'quantity': return { ...state, cart: state.cart.map(l => l.productId === action.productId ? { ...l, quantity: Math.min(99, Math.max(1, Math.floor(action.quantity))) } : l) };
+    case 'remove': return { ...state, cart: state.cart.filter(l => l.productId !== action.productId) };
+    case 'profile': return { ...state, profile: action.profile };
+    case 'save-address': return { ...state, addresses: [...state.addresses.filter(a => a.id !== action.address.id), action.address] };
+    case 'delete-address': return { ...state, addresses: state.addresses.filter(a => a.id !== action.id) };
+    case 'return': return addReturn(state, action.wasteReturn);
+    case 'order': {
+      if (state.orders.some(o => o.id === action.order.id)) return state;
+      if (!state.cart.length || action.order.redeemed > state.available) return state;
+      const next: DemoState = { ...state, cart: [], orders: [action.order, ...state.orders], available: state.available - action.order.redeemed, redeemed: state.redeemed + action.order.redeemed, transactions: action.order.redeemed ? [{ id: `TX-${action.order.id}`, title: `Demo order · ${action.order.id}`, date: action.order.date, points: -action.order.redeemed, status: 'Redeemed' }, ...state.transactions] : state.transactions };
+      return action.wasteReturn ? addReturn(next, action.wasteReturn) : next;
+    }
+    case 'verify': {
+      const entry = state.returns.find(r => r.id === action.id);
+      if (!entry || entry.status === 'Verified') return state;
+      return { ...state, available: state.available + entry.points, returns: state.returns.map(r => r.id === action.id ? { ...r, status: 'Verified' } : r), transactions: state.transactions.map(t => t.id === action.id ? { ...t, status: 'Available' } : t) };
+    }
+    case 'deliver': return { ...state, orders: state.orders.map(o => o.id === action.id ? { ...o, status: 'Delivered' } : o) };
+  }
+}
+export const pendingPoints = (state: DemoState) => state.returns.reduce((sum, r) => sum + (r.status === 'Scheduled' ? r.points : 0), 0);
+export function validAddress(address: Omit<Address, 'id' | 'label'>) {
+  return address.name.trim().length >= 2 && /^[6-9]\d{9}$/.test(address.phone) && address.line.trim().length >= 5 && address.city.trim().length >= 2 && /^[1-9]\d{5}$/.test(address.pincode);
+}

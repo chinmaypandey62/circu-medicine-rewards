@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Prototype architecture
+- Keep the customer experience in TanStack file routes with shared CIRCURA presentation components; this preserves independently navigable pages and a cohesive customer-only shell.
+- Keep fictional catalogue data and pure cart/reward transitions in browser-safe domain modules; this makes demo rules testable without a service connection.
+- Persist only simulated customer data in versioned, schema-validated local storage after hydration; the requested prototype needs cross-visit state without real pharmacy services or uploads.
+- Prescription uploads are local filename-only simulations and must never be transmitted or stored as file contents; this avoids collecting sensitive medical information in a demo.

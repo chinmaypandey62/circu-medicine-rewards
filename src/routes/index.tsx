@@ -1,23 +1,23 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { ArrowRight, Leaf, Recycle, ShieldCheck, Truck, Search, Pill, HeartPulse, Cross, Sparkles, UsersRound, Stethoscope, ShoppingBag, Wallet, PackageCheck, Sprout, CircleCheck, MoveRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ProductCard } from '@/components/circura/shared';
+import { products, categories } from '@/lib/circura/catalogue';
+import { pageHead } from '@/lib/circura/metadata';
+import hero from '@/assets/circura-care.webp.asset.json';
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+export const Route = createFileRoute('/')({ head: () => pageHead('Care comes full circle', 'Discover CIRCURA: a sustainable pharmacy prototype. Explore sample medicines, responsible waste returns, and simulated Eco Wallet rewards in India.'), component: Home });
+const categoryIcons = [Pill, HeartPulse, Cross, Sparkles, UsersRound, Stethoscope];
+function Home() {
+  const [search, setSearch] = useState('');
+  const navigate = useNavigate();
+  return <>
+    <section className="hero fade-in"><img src={hero.url} className="hero-photo" alt="CIRCURA paper return bag, fictional pharmacy packaging, and a green plant"/><div className="container-site"><div className="hero-copy"><div className="eyebrow"><Leaf size={14}/>THOUGHTFUL CARE. LIGHTER FOOTPRINT.</div><h1>Care comes<br/><em>full circle.</em></h1><p className="hero-subtitle">Your everyday care, with a greener tomorrow.<br/>Order medicines. Return medicine waste.<br/>Get rewarded for making a difference.</p><div className="hero-buttons"><Button asChild size="lg"><Link to="/shop">Shop medicines<ArrowRight size={16}/></Link></Button><Button asChild size="lg" variant="outline"><Link to="/return-waste"><Recycle size={16}/>Return medicine waste</Link></Button></div><p className="hero-note"><ShieldCheck size={15}/>Sample products. Simulated orders. Real care for the idea.</p></div></div><div className="hero-photo-label"><span className="category-icon !h-9 !w-9"><Leaf size={18}/></span><div><strong className="block font-medium text-primary">Small returns. Meaningful change.</strong><span className="text-[10px] text-muted-foreground">A more thoughtful way to care.</span></div></div></section>
+    <section className="trust-band" aria-label="CIRCURA principles"><div className="container-site trust-inner"><div className="trust-item"><ShieldCheck size={23}/>Carefully considered care</div><div className="trust-item"><Truck size={24}/>Delivery & returns, together</div><div className="trust-item"><Recycle size={23}/>Responsible waste handling</div><div className="trust-item"><Wallet size={23}/>Eco rewards for your returns</div></div></section>
+    <section className="container-site section-space"><div className="section-heading"><div><div className="eyebrow">EVERYDAY WELLBEING</div><h2>What can we help you find?</h2></div><Link to="/shop" className="text-xs text-primary flex items-center gap-2">Browse all categories<ArrowRight size={15}/></Link></div><form className="medicine-search" onSubmit={e => { e.preventDefault(); void navigate({ to: '/shop', search: { q: search } }); }}><Search size={20} className="text-sage"/><input aria-label="Search medicines and wellness products" placeholder="Search medicines, wellness products, and more" value={search} onChange={e => setSearch(e.target.value)}/><Button type="submit" size="lg">Search<ArrowRight size={15}/></Button></form><div className="category-grid">{categories.map((category,index) => { const Icon = categoryIcons[index] ?? Pill; return <Link to="/shop" search={{ category }} className="category-item" key={category}><div className="category-icon"><Icon size={25} strokeWidth={1.5}/></div><span>{category}</span></Link>; })}</div></section>
+    <section className="how-band"><div className="container-site"><div className="how-header"><div className="eyebrow">A SIMPLE CIRCLE OF CARE</div><h2>Order. Return. Reward.</h2></div><div className="steps-grid">{[{ icon: ShoppingBag, title: 'Order with care', text: 'Explore everyday essentials and add sample medicines to your demo order.' }, { icon: Recycle, title: 'Return with purpose', text: 'Add an eligible medicine-waste return to your delivery. One trip, a lighter footprint.' }, { icon: Wallet, title: 'Enjoy your Eco rewards', text: 'Earn demo Eco points after simulated verification, and use them on your next order.' }].map((step,index) => <div className="how-step" key={step.title}><div className="step-icon"><step.icon size={26} strokeWidth={1.5}/><span className="step-number">0{index + 1}</span></div><h3>{step.title}</h3><p>{step.text}</p>{index < 2 && <MoveRight size={30} className="step-arrow" strokeWidth={1}/>}</div>)}</div></div></section>
+    <section className="container-site section-space"><div className="section-heading"><div><div className="eyebrow">ESSENTIALS, THOUGHTFULLY CHOSEN</div><h2>A little care for every day.</h2><p>Explore our fictional sample collection. Not available for real purchase.</p></div><Link to="/shop" className="text-xs text-primary flex items-center gap-2">View all products<ArrowRight size={15}/></Link></div><div className="product-grid">{products.slice(0,4).map(p => <ProductCard key={p.id} product={p}/>)}</div></section>
+    <section className="sustainability-band"><div className="container-site sustainability-inner"><div><div className="eyebrow !text-primary-foreground mb-3"><Sprout size={15}/>BETTER FOR YOU. BETTER FOR TOMORROW.</div><h2>Good health shouldn’t cost<br/>the earth.</h2><p>A thoughtful return journey keeps eligible medicine waste out of ordinary bins and puts circular care at the heart of your routine.</p><Button asChild variant="inverse" size="sm" className="mt-5"><Link to="/return-waste">Explore responsible returns<ArrowRight size={14}/></Link></Button></div><div className="sustainability-values"><div><PackageCheck size={30} strokeWidth={1.4}/><span>Thoughtful<br/>packaging</span></div><div><Recycle size={30} strokeWidth={1.4}/><span>Responsible<br/>returns</span></div><div><CircleCheck size={30} strokeWidth={1.4}/><span>A circle of<br/>positive change</span></div></div></div></section>
+  </>;
 }
