@@ -37,7 +37,7 @@ function HomeCard({ product }: { product: Product }) {
       <h3><Link to="/product/$productId" params={{ productId: product.id }}>{product.name}</Link></h3>
       <div className="pcard__foot">
         <p className="pcard__price">{money(product.price)} <del>{money(product.mrp)}</del></p>
-        <button type="button" className="btn btn--secondary" disabled={!ready} onClick={() => { dispatch({ type: 'add', productId: product.id }); toast.success(`${product.name} is in your cart`); }}>Add to cart</button>
+        <button type="button" className="btn btn--secondary" disabled={!ready} aria-label={`Add ${product.name} to cart`} onClick={() => { dispatch({ type: 'add', productId: product.id }); toast.success(`${product.name} is in your cart`); }}>Add to cart</button>
       </div>
     </div>
   </article>;
@@ -57,19 +57,22 @@ function ReturnStep() {
 }
 
 function WalletPanel() {
-  const { state } = useDemo();
+  const { state, ready } = useDemo();
+  const signedIn = ready && state.session.signedIn;
   const rows = state.transactions.slice(0, 3);
-  const usable = Math.min(state.available, 100, Math.floor(500 * 0.2)); // the redemption rule in cartTotals
-  return <div className="wallet mock" data-visual aria-label="Your Eco Wallet">
+  const usable = Math.min(signedIn ? state.available : 100, 100, Math.floor(500 * 0.2)); // the redemption rule in cartTotals
+  return <div className="wallet mock" data-visual role="region" aria-label="Your Eco Wallet">
     <div className="wallet__head"><span>Eco Wallet</span><Link to="/eco-wallet" className="link">Open wallet</Link></div>
-    <dl className="wallet__balances">
-      <div><dt>Available</dt><dd>{state.available}</dd></div>
-      <div className="is-pending"><dt>Pending</dt><dd>{pendingPoints(state)}</dd></div>
-      <div><dt>Redeemed</dt><dd>{state.redeemed}</dd></div>
-    </dl>
-    <ul className="wallet__rows">
-      {rows.map(t => <li key={t.id}><span className="wallet__what">{t.title}</span><span className="wallet__pts">{t.points > 0 ? `+${t.points}` : t.points}</span><span className={`wallet__pill is-${t.status.toLowerCase()}`}>{t.status}</span></li>)}
-    </ul>
+    {signedIn ? <>
+      <dl className="wallet__balances">
+        <div><dt>Available</dt><dd>{state.available}</dd></div>
+        <div className="is-pending"><dt>Pending</dt><dd>{pendingPoints(state)}</dd></div>
+        <div><dt>Redeemed</dt><dd>{state.redeemed}</dd></div>
+      </dl>
+      <ul className="wallet__rows">
+        {rows.map(t => <li key={t.id}><span className="wallet__what">{t.title}</span><span className="wallet__pts">{t.points > 0 ? `+${t.points}` : t.points}</span><span className={`wallet__pill is-${t.status.toLowerCase()}`}>{t.status}</span></li>)}
+      </ul>
+    </> : <p className="wallet__next">Log in to see your points. <Link to="/login" className="link">Log in</Link></p>}
     <p className="wallet__next">On a ₹500 order, <strong>{usable} points</strong> take {money(usable)} off. You pay {money(500 - usable)}.</p>
   </div>;
 }
