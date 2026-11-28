@@ -16,7 +16,7 @@ export const products: Product[] = [
   { id: 'health-device', name: 'CircleCheck Care Kit', category: 'Health Devices', price: 549, mrp: 650, pack: 'Sample device kit', image: firstAid, rx: false, description: 'An illustrative health-device kit used for the demo catalogue. The packaging image is representative; no real device is supplied.' },
 ];
 export const money = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
-export const collectionSlots = ['Demo slot A · 9:00 am – 12:00 pm', 'Demo slot B · 12:00 pm – 3:00 pm', 'Demo slot C · 3:00 pm – 6:00 pm'];
+export const collectionSlots = ['9:00 am – 12:00 pm', '12:00 pm – 3:00 pm', '3:00 pm – 6:00 pm'];
 export const wasteTypes = ['Empty medicine cartons', 'Empty non-sharp blister packs', 'Expired tablets in original sealed packs'];
 export const excludedItems = ['Needles, syringes and lancets', 'Inhalers and aerosol cans', 'Liquid medicines and creams', 'Cancer medicines', 'Mercury thermometers'];
 export const productById = (id: string) => products.find(p => p.id === id);

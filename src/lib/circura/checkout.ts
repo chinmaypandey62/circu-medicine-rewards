@@ -1,0 +1,65 @@
+import { validAddress, type Address } from './state';
+
+export const paymentMethods = ['UPI', 'Card', 'Cash on delivery'] as const;
+export const NEW_ADDRESS = 'new';
+
+export type NewAddress = Omit<Address, 'id' | 'label'>;
+export type CheckoutForm = {
+  addressChoice: string;
+  newAddress: NewAddress;
+  needsPrescription: boolean;
+  prescription: string;
+  wasteOn: boolean;
+  wasteTypes: string[];
+  slot: string;
+  packed: boolean;
+  payment: string;
+};
+export type CheckoutField = 'name' | 'phone' | 'line' | 'city' | 'pincode' | 'prescription' | 'wasteTypes' | 'slot' | 'packed' | 'payment';
+export type CheckoutErrors = Partial<Record<CheckoutField, string>>;
+
+/** Order in which fields appear on the page, so the first error can take focus. */
+export const checkoutFieldOrder: CheckoutField[] = ['name', 'phone', 'line', 'city', 'pincode', 'prescription', 'wasteTypes', 'slot', 'packed', 'payment'];
+
+const goodAddress: NewAddress = { name: 'Aa', phone: '9000000000', line: '12345', city: 'Aa', pincode: '560001' };
+
+export function validateCheckout(form: CheckoutForm): CheckoutErrors {
+  const errors: CheckoutErrors = {};
+  if (form.addressChoice === NEW_ADDRESS) {
+    const a = form.newAddress;
+    const ok = (field: keyof NewAddress) => validAddress({ ...goodAddress, [field]: a[field] });
+    if (!ok('name')) errors.name = 'Enter the full name, at least 2 letters.';
+    if (!ok('phone')) errors.phone = 'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.';
+    if (!ok('line')) errors.line = 'Enter the house number and street, at least 5 characters.';
+    if (!ok('city')) errors.city = 'Enter the city, at least 2 letters.';
+    if (!ok('pincode')) errors.pincode = 'Enter a 6-digit pincode that does not start with 0.';
+  }
+  if (form.needsPrescription && !/\.(pdf|jpe?g|png)$/i.test(form.prescription)) errors.prescription = form.prescription ? 'Choose a PDF, JPG or PNG file.' : 'Upload a prescription as a PDF, JPG or PNG file.';
+  if (form.wasteOn) {
+    if (!form.wasteTypes.length) errors.wasteTypes = 'Choose at least one item to return.';
+    if (!form.slot) errors.slot = 'Choose a collection slot.';
+    if (!form.packed) errors.packed = 'Confirm the items are packed in a closed bag, away from children.';
+  }
+  if (!paymentMethods.some(m => m === form.payment)) errors.payment = 'Choose a payment method.';
+  return errors;
+}
+
+/** An id such as CIR-123456: a prefix and six digits that never start with 0. */
+export function newId(prefix: string, random: () => number = Math.random) {
+  return `${prefix}-${100000 + Math.floor(random() * 900000)}`;
+}
+
+/** Only same-site paths are followed after sign-in. */
+export function redirectTarget(redirect: string | undefined) {
+  return redirect && /^\/(?![/\\])/.test(redirect) ? redirect : '/account';
+}
+
+export const orderDate = (date = new Date()) => date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+export const validEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+/** The profile name when the email is the profile's, otherwise the part of the email before the @. */
+export function signInName(email: string, profile: { name: string; email: string }) {
+  const clean = email.trim();
+  return clean.toLowerCase() === profile.email.toLowerCase() && profile.name.trim() ? profile.name : clean.split('@')[0] ?? clean;
+}
