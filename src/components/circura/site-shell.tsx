@@ -24,7 +24,8 @@ function ShopPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);       // the mobile sheet
-  const [mega, setMega] = useState(false);       // the shop categories panel
+  const [mega, setMega] = useState<null | 'hover' | 'click'>(null); // the shop categories panel, and what opened it
+  const megaOpen = mega !== null;
   const { state } = useDemo();
   const count = state.cart.reduce((sum, l) => sum + l.quantity, 0);
   const pathname = useLocation({ select: l => l.pathname });
@@ -33,7 +34,7 @@ export function SiteHeader() {
   const megaButtonRef = useRef<HTMLButtonElement>(null);
 
   // close both on navigation
-  useEffect(() => { setOpen(false); setMega(false); }, [pathname]);
+  useEffect(() => { setOpen(false); setMega(null); }, [pathname]);
 
   // the sheet: the page behind is inert, focus moves into it and back to the toggle, Escape or a wide screen closes it
   useEffect(() => {
@@ -51,15 +52,15 @@ export function SiteHeader() {
     return () => { document.removeEventListener('keydown', onKey); wide.removeEventListener('change', onWide); behind.forEach(el => { el.inert = false; }); };
   }, [open]);
 
-  // the categories panel: Escape returns focus to its button, a click outside closes it
+  // the categories panel: hover opens it and leaving closes it; a click on the chevron keeps it open until the next click, Escape or a click outside
   useEffect(() => {
-    if (!mega) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMega(false); megaButtonRef.current?.focus(); } };
-    const onDown = (e: PointerEvent) => { if (!megaRef.current?.contains(e.target as Node)) setMega(false); };
+    if (!megaOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMega(null); megaButtonRef.current?.focus(); } };
+    const onDown = (e: PointerEvent) => { if (!megaRef.current?.contains(e.target as Node)) setMega(null); };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
-  }, [mega]);
+  }, [megaOpen]);
 
   return <header className="nav">
     <div className="wrap nav__bar">
@@ -67,10 +68,10 @@ export function SiteHeader() {
       <Wordmark/>
       <nav className="nav__links" aria-label="Main">
         {navigation.map(link => link.to === '/shop'
-          ? <div className="nav__item nav__item--mega" key={link.to} ref={megaRef} onMouseEnter={() => setMega(true)} onMouseLeave={() => setMega(false)}>
+          ? <div className="nav__item nav__item--mega" key={link.to} ref={megaRef} onMouseEnter={() => setMega(m => m ?? 'hover')} onMouseLeave={() => setMega(m => m === 'hover' ? null : m)}>
               <Link to={link.to} className="nav__link">{link.label}</Link>
-              <button type="button" ref={megaButtonRef} className="nav__more" aria-expanded={mega} aria-controls="shop-categories" aria-label="Medicine categories" onClick={() => setMega(m => !m)}><ChevronDown size={16} strokeWidth={2}/></button>
-              <ShopPanel open={mega} onClose={() => setMega(false)}/>
+              <button type="button" ref={megaButtonRef} className="nav__more" aria-expanded={megaOpen} aria-controls="shop-categories" aria-label="Medicine categories" onClick={() => setMega(m => m === 'click' ? null : 'click')}><ChevronDown size={16} strokeWidth={2}/></button>
+              <ShopPanel open={megaOpen} onClose={() => setMega(null)}/>
             </div>
           : <div className="nav__item" key={link.to}><Link to={link.to} className="nav__link" activeOptions={{ exact: link.to === '/' }}>{link.label}</Link></div>)}
       </nav>
@@ -80,8 +81,8 @@ export function SiteHeader() {
       </div>
     </div>
     <nav id="mobile-navigation" className="nav__sheet" aria-label="Menu" hidden={!open}>
-      {navigation.map(link => <Link key={link.to} to={link.to} className="nav__sheet-link" activeOptions={{ exact: link.to === '/' }}>{link.label}</Link>)}
-      <Link to="/cart" className="nav__sheet-link">Cart{count > 0 ? ` (${count})` : ''}</Link>
+      {navigation.map(link => <Link key={link.to} to={link.to} className="nav__sheet-link" activeOptions={{ exact: link.to === '/' }} onClick={() => setOpen(false)}>{link.label}</Link>)}
+      <Link to="/cart" className="nav__sheet-link" onClick={() => setOpen(false)}>Cart{count > 0 ? ` (${count})` : ''}</Link>
     </nav>
   </header>;
 }
