@@ -182,7 +182,7 @@
 .checkout-form .rx-drop { display: grid; justify-items: center; gap: 4px; margin-top: 16px; padding: 28px 20px; text-align: center; border: 2px dashed var(--muted); border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
 .checkout-form .rx-drop span { font-size: 14px; color: var(--muted); }
 .checkout-form .rx-drop:hover, .checkout-form .rx-drop[data-dragging="true"] { background: var(--surface); border-color: var(--ink); }
-.checkout-form input:focus-visible + .rx-drop { outline: 2px solid var(--ink); outline-offset: 3px; }
+.checkout-form input:focus + .rx-drop { outline: 2px solid var(--ink); outline-offset: 3px; }
 .checkout-form .rx-file { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 16px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; }
 .checkout-form .rx-file__name { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
 .checkout-form .return-toggle { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }

@@ -74,7 +74,7 @@ function Checkout() {
     setSubmitted(true);
     const found = validateCheckout(form);
     const first = checkoutFieldOrder.find(field => found[field]);
-    if (first) { document.getElementById(fieldId(first))?.focus(); return; }
+    if (first) { (first === 'prescription' && prescription ? replaceRef.current : document.getElementById(fieldId(first)))?.focus(); return; }
     let address: Address | undefined = state.addresses.find(a => a.id === addressChoice);
     if (addressChoice === NEW_ADDRESS || !address) {
       address = { id: newId('ADDR'), label: 'Delivery address', name: newAddress.name.trim(), phone: newAddress.phone, line: newAddress.line.trim(), city: newAddress.city.trim(), pincode: newAddress.pincode };
@@ -114,7 +114,7 @@ function Checkout() {
 
           {needsPrescription && <section className="form-section" aria-labelledby="checkout-rx-title"><h2 id="checkout-rx-title"><span className="step-num">{stepNumber('prescription')}</span>Prescription</h2>
             <p className="section-note">An item in your cart needs a prescription. Upload it as a PDF, JPG or PNG file.</p>
-            <input id={fieldId('prescription')} ref={fileRef} className="sr-only" type="file" accept={RX_ACCEPT} onChange={e => chooseFile(e.target.files?.[0]?.name ?? '')} aria-invalid={errors.prescription ? true : undefined} aria-describedby={errors.prescription ? `${fieldId('prescription')}-error` : undefined}/>
+            <input id={fieldId('prescription')} ref={fileRef} className="sr-only" type="file" accept={RX_ACCEPT} tabIndex={prescription ? -1 : undefined} aria-label={prescription ? 'Prescription file' : undefined} onChange={e => chooseFile(e.target.files?.[0]?.name ?? '')} aria-invalid={errors.prescription ? true : undefined} aria-describedby={errors.prescription ? `${fieldId('prescription')}-error` : undefined}/>
             {prescription
               ? <div className="rx-file" aria-live="polite"><FileText size={20} aria-hidden="true"/><span className="rx-file__name">{prescription}</span>
                   <button type="button" ref={replaceRef} className="btn btn--secondary" aria-label="Replace prescription file" onClick={() => fileRef.current?.click()}>Replace</button>
