@@ -23,17 +23,20 @@ export const checkoutFieldOrder: CheckoutField[] = ['name', 'phone', 'line', 'ci
 
 const goodAddress: NewAddress = { name: 'Aa', phone: '9000000000', line: '12345', city: 'Aa', pincode: '560001' };
 
-export function validateCheckout(form: CheckoutForm): CheckoutErrors {
+/** One message per wrong address field, each saying what to type. */
+export function validateAddressFields(a: NewAddress): CheckoutErrors {
   const errors: CheckoutErrors = {};
-  if (form.addressChoice === NEW_ADDRESS) {
-    const a = form.newAddress;
-    const ok = (field: keyof NewAddress) => validAddress({ ...goodAddress, [field]: a[field] });
-    if (!ok('name')) errors.name = 'Enter the full name, at least 2 letters.';
-    if (!ok('phone')) errors.phone = 'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.';
-    if (!ok('line')) errors.line = 'Enter the house number and street, at least 5 characters.';
-    if (!ok('city')) errors.city = 'Enter the city, at least 2 letters.';
-    if (!ok('pincode')) errors.pincode = 'Enter a 6-digit pincode that does not start with 0.';
-  }
+  const ok = (field: keyof NewAddress) => validAddress({ ...goodAddress, [field]: a[field] });
+  if (!ok('name')) errors.name = 'Enter the full name, at least 2 letters.';
+  if (!ok('phone')) errors.phone = 'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.';
+  if (!ok('line')) errors.line = 'Enter the house number and street, at least 5 characters.';
+  if (!ok('city')) errors.city = 'Enter the city, at least 2 letters.';
+  if (!ok('pincode')) errors.pincode = 'Enter a 6-digit pincode that does not start with 0.';
+  return errors;
+}
+
+export function validateCheckout(form: CheckoutForm): CheckoutErrors {
+  const errors: CheckoutErrors = form.addressChoice === NEW_ADDRESS ? validateAddressFields(form.newAddress) : {};
   if (form.needsPrescription && !/\.(pdf|jpe?g|png)$/i.test(form.prescription)) errors.prescription = form.prescription ? 'Choose a PDF, JPG or PNG file.' : 'Upload a prescription as a PDF, JPG or PNG file.';
   if (form.wasteOn) {
     if (!form.wasteTypes.length) errors.wasteTypes = 'Choose at least one item to return.';
