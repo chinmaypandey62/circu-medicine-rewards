@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { wasteTypes } from '@/lib/circura/catalogue';
-import { returnImpact, returnSteps, validateReturn, type ReturnForm } from '@/lib/circura/returns';
-import { RETURN_POINTS, sampleAddress, type WasteReturn } from '@/lib/circura/state';
+import { returnAction, returnImpact, returnSteps, validateReturn, type ReturnForm } from '@/lib/circura/returns';
+import { RETURN_POINTS, sampleAddress, type DemoOrder, type WasteReturn } from '@/lib/circura/state';
 
 const entry = (id: string, status: WasteReturn['status'], types: string[]): WasteReturn => ({ id, orderId: '', types, slot: '9:00 am – 12:00 pm', address: sampleAddress, points: RETURN_POINTS, status, date: '1 Dec 2026' });
 
@@ -48,5 +48,23 @@ describe('validateReturn', () => {
   it('checks a new address and never reports a prescription or payment error', () => {
     const errors = validateReturn({ ...valid, addressChoice: 'new' });
     expect(Object.keys(errors).sort()).toEqual(['city', 'line', 'name', 'phone', 'pincode']);
+  });
+});
+
+describe('returnAction', () => {
+  const order = (status: DemoOrder['status']): DemoOrder => ({ id: 'ORD-1', date: 'today', items: [], address: sampleAddress, payment: 'UPI', prescription: '', subtotal: 0, shipping: 0, redeemed: 0, total: 0, status, returnId: 'RET-1' });
+  const linked = (status: WasteReturn['status']): WasteReturn => ({ ...entry('RET-1', status, []), orderId: 'ORD-1' });
+  it('sends a Scheduled return with an undelivered order to that order', () => {
+    expect(returnAction(linked('Scheduled'), [order('Confirmed')])).toBe('go-to-order');
+  });
+  it('offers collection for a Scheduled return whose order is already Delivered', () => {
+    expect(returnAction(linked('Scheduled'), [order('Delivered')])).toBe('collect');
+  });
+  it('offers collection for a standalone Scheduled return', () => {
+    expect(returnAction(entry('RET-2', 'Scheduled', []), [])).toBe('collect');
+  });
+  it('offers verification once Collected and nothing once Verified', () => {
+    expect(returnAction(linked('Collected'), [order('Delivered')])).toBe('verify');
+    expect(returnAction(linked('Verified'), [order('Delivered')])).toBe('none');
   });
 });

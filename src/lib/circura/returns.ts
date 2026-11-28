@@ -1,5 +1,5 @@
 import { paymentMethods, validateCheckout, type CheckoutErrors, type NewAddress } from './checkout';
-import type { WasteReturn } from './state';
+import type { DemoOrder, WasteReturn } from './state';
 
 export type ReturnStatus = WasteReturn['status'];
 
@@ -13,6 +13,14 @@ export function returnSteps(status: ReturnStatus) {
     { label: 'Verified, points credited', done: verified },
     { label: 'Sent for authorised disposal', done: verified },
   ];
+}
+
+/** What the person can do next with a return: verify it, collect it, go to its undelivered order, or nothing. */
+export function returnAction(entry: WasteReturn, orders: DemoOrder[]): 'verify' | 'collect' | 'go-to-order' | 'none' {
+  if (entry.status === 'Collected') return 'verify';
+  if (entry.status === 'Verified') return 'none';
+  const order = entry.orderId ? orders.find(o => o.id === entry.orderId) : undefined;
+  return order && order.status !== 'Delivered' ? 'go-to-order' : 'collect';
 }
 
 /** Verified returns and how many of them included each item type, in first-seen order. */

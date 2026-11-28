@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { useDemo } from './demo-provider';
 import { money, productById, type Product } from '@/lib/circura/catalogue';
 import type { DemoOrder, WasteReturn } from '@/lib/circura/state';
-import { returnSteps } from '@/lib/circura/returns';
+import { returnAction, returnSteps } from '@/lib/circura/returns';
 import type { ReactNode } from 'react';
 
 export function PageIntro({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
@@ -43,11 +43,13 @@ export function ShopLink({ children = 'Shop medicines' }: { children?: ReactNode
   return <Link to="/shop" className="btn btn--primary">{children}</Link>;
 }
 function ReturnAction({ entry }: { entry: WasteReturn }) {
-  const { dispatch } = useDemo();
-  if (entry.status === 'Collected') return <button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'verify', id: entry.id }); toast.success(`${entry.points} points verified and credited once`); }}>Simulate verification</button>;
-  if (entry.status === 'Verified') return <span className="history-note">Completed. No real pickup took place.</span>;
-  if (entry.orderId) return <span className="history-note">Collected when order {entry.orderId} is delivered</span>;
-  return <button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'collect', id: entry.id }); toast.success('Collection recorded. No actual pickup takes place.'); }}>Simulate collection</button>;
+  const { state, dispatch } = useDemo();
+  switch (returnAction(entry, state.orders)) {
+    case 'verify': return <button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'verify', id: entry.id }); toast.success(`${entry.points} points verified and credited once`); }}>Simulate verification</button>;
+    case 'none': return <span className="history-note">Completed. No real pickup took place.</span>;
+    case 'go-to-order': return <Link to="/account" search={{ tab: 'orders' }} className="link">Go to order {entry.orderId}</Link>;
+    case 'collect': return <button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'collect', id: entry.id }); toast.success('Collection recorded. No actual pickup takes place.'); }}>Simulate collection</button>;
+  }
 }
 export function ReturnHistory({ entries }: { entries: WasteReturn[] }) {
   if (!entries.length) return <EmptyState title="No returns yet" action={<Link to="/return-waste" className="btn btn--primary">Book a return</Link>}>Your requested collections will appear here.</EmptyState>;
