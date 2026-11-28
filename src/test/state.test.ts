@@ -32,6 +32,10 @@ describe('order', () => {
     expect(state.cart).toEqual([]);
     expect(state.orders.map(o => o.id)).toEqual(['ORD-1']);
   });
+  it('titles the redemption transaction with the order id only', () => {
+    const state = run(withCart('everyday-care'), { type: 'order', order: makeOrder({ redeemed: 9 }) });
+    expect(state.transactions[0]?.title).toBe('Order ORD-1');
+  });
   it('redeems points from the wallet', () => {
     const state = run(withCart('everyday-care'), { type: 'order', order: makeOrder({ redeemed: 9 }) });
     expect(state.available).toBe(initialState.available - 9);
@@ -104,6 +108,13 @@ describe('return lifecycle', () => {
   });
 });
 
+describe('seed data', () => {
+  it('carries no demo or sample wording in its labels', () => {
+    expect(initialState.returns[0]?.slot).toBe('9:00 am – 12:00 pm');
+    expect(initialState.returns[0]?.date).toBe('Starting balance');
+  });
+});
+
 describe('stored state', () => {
   it('parses a stored object without session or prefs', () => {
     const { session, prefs, ...stored } = initialState;
@@ -119,6 +130,16 @@ describe('session and preferences', () => {
     expect(state.session).toEqual({ signedIn: true, name: 'Riya Shah', email: 'riya@example.com' });
     expect(state.profile).toMatchObject({ name: 'Riya Shah', email: 'riya@example.com', phone: initialState.profile.phone });
   });
+  it('profile also updates the session name and email when signed in', () => {
+    const signedIn = run(initialState, { type: 'sign-in', name: 'Riya Shah', email: 'riya@example.com' });
+    const state = run(signedIn, { type: 'profile', profile: { name: 'Riya S', email: 'riya.s@example.com', phone: '9111111111' } });
+    expect(state.session).toEqual({ signedIn: true, name: 'Riya S', email: 'riya.s@example.com' });
+    expect(state.profile.phone).toBe('9111111111');
+  });
+  it('profile leaves a signed-out session empty', () => {
+    const state = run(initialState, { type: 'profile', profile: { name: 'Riya S', email: 'riya.s@example.com', phone: '9111111111' } });
+    expect(state.session).toEqual({ signedIn: false, name: '', email: '' });
+  });
   it('sign-out clears the session', () => {
     const state = run(initialState, { type: 'sign-in', name: 'Riya Shah', email: 'riya@example.com' }, { type: 'sign-out' });
     expect(state.session).toEqual({ signedIn: false, name: '', email: '' });
@@ -129,6 +150,19 @@ describe('session and preferences', () => {
   });
   it('reset returns to the initial state', () => {
     expect(run(ordered(), { type: 'reset' })).toEqual(initialState);
+  });
+});
+
+describe('addresses', () => {
+  it('save-address keeps an edited address in its original position', () => {
+    const second = { ...sampleAddress, id: 'ADDR-2', label: 'Office' };
+    const state = run(initialState, { type: 'save-address', address: second }, { type: 'save-address', address: { ...sampleAddress, line: '99, New Road' } });
+    expect(state.addresses.map(a => a.id)).toEqual([sampleAddress.id, 'ADDR-2']);
+    expect(state.addresses[0]?.line).toBe('99, New Road');
+  });
+  it('save-address appends a new address', () => {
+    const state = run(initialState, { type: 'save-address', address: { ...sampleAddress, id: 'ADDR-3' } });
+    expect(state.addresses.map(a => a.id)).toEqual([sampleAddress.id, 'ADDR-3']);
   });
 });
 

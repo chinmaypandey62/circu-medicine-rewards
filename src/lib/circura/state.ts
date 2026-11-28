@@ -18,7 +18,7 @@ export type DemoState = z.infer<typeof stateSchema>;
 export const sampleAddress: Address = { id: 'ADDR-DEMO-1', label: 'Sample home', name: 'Aarav Mehta', phone: '9000000000', line: '12, Sample Garden Road', city: 'Bengaluru', pincode: '560001' };
 export const initialState: DemoState = {
   version: 1, cart: [], profile: { name: 'Aarav Mehta', email: 'aarav@example.com', phone: '9000000000' }, addresses: [sampleAddress], orders: [],
-  returns: [{ id: 'RET-DEMO-001', orderId: '', types: ['Empty medicine cartons'], slot: 'Sample collection slot · 9:00 am – 12:00 pm', address: sampleAddress, points: RETURN_POINTS, status: 'Scheduled', date: 'Sample starting balance' }],
+  returns: [{ id: 'RET-DEMO-001', orderId: '', types: ['Empty medicine cartons'], slot: '9:00 am – 12:00 pm', address: sampleAddress, points: RETURN_POINTS, status: 'Scheduled', date: 'Starting balance' }],
   available: 240, redeemed: 60,
   session: { signedIn: false, name: '', email: '' }, prefs: { orderUpdates: true, returnUpdates: true, offers: false },
   transactions: [
@@ -64,14 +64,14 @@ export function reducer(state: DemoState, action: Action): DemoState {
     }
     case 'quantity': return { ...state, cart: state.cart.map(l => l.productId === action.productId ? { ...l, quantity: Math.min(99, Math.max(1, Math.floor(action.quantity))) } : l) };
     case 'remove': return { ...state, cart: state.cart.filter(l => l.productId !== action.productId) };
-    case 'profile': return { ...state, profile: action.profile };
-    case 'save-address': return { ...state, addresses: [...state.addresses.filter(a => a.id !== action.address.id), action.address] };
+    case 'profile': return { ...state, profile: action.profile, session: state.session.signedIn ? { ...state.session, name: action.profile.name, email: action.profile.email } : state.session };
+    case 'save-address': return { ...state, addresses: state.addresses.some(a => a.id === action.address.id) ? state.addresses.map(a => a.id === action.address.id ? action.address : a) : [...state.addresses, action.address] };
     case 'delete-address': return { ...state, addresses: state.addresses.filter(a => a.id !== action.id) };
     case 'return': return addReturn(state, action.wasteReturn);
     case 'order': {
       if (state.orders.some(o => o.id === action.order.id)) return state;
       if (!state.cart.length || action.order.redeemed > state.available) return state;
-      const next: DemoState = { ...state, cart: [], orders: [action.order, ...state.orders], available: state.available - action.order.redeemed, redeemed: state.redeemed + action.order.redeemed, transactions: action.order.redeemed ? [{ id: `TX-${action.order.id}`, title: `Demo order · ${action.order.id}`, date: action.order.date, points: -action.order.redeemed, status: 'Redeemed' }, ...state.transactions] : state.transactions };
+      const next: DemoState = { ...state, cart: [], orders: [action.order, ...state.orders], available: state.available - action.order.redeemed, redeemed: state.redeemed + action.order.redeemed, transactions: action.order.redeemed ? [{ id: `TX-${action.order.id}`, title: `Order ${action.order.id}`, date: action.order.date, points: -action.order.redeemed, status: 'Redeemed' }, ...state.transactions] : state.transactions };
       return action.wasteReturn ? addReturn(next, action.wasteReturn) : next;
     }
     case 'collect': {
