@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
 import { PageIntro, DemoNotice, EmptyState, OrderDetails, ReturnHistory, ShopLink } from '@/components/circura/shared';
 import { TextField } from '@/components/circura/form-field';
@@ -88,9 +88,12 @@ function AddressesTab() {
   const [submitted, setSubmitted] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [focusId, setFocusId] = useState('');
+  // the control that had focus often unmounts, so focus is moved on purpose after each change
+  useEffect(() => { if (focusId) { document.getElementById(focusId)?.focus(); setFocusId(''); } }, [focusId]);
   const errors: CheckoutErrors = draft && submitted ? validateAddressFields(draft) : {};
   const set = (field: keyof AddressDraft) => (value: string) => setDraft(d => d && { ...d, [field]: value });
-  const open = (a?: Address) => { setDraft(draftOf(a)); setSubmitted(false); setDeleting(null); setMessage(''); };
+  const open = (a?: Address) => { setDraft(draftOf(a)); setSubmitted(false); setDeleting(null); setMessage(''); setFocusId('address-label'); };
   function save(event: FormEvent) {
     event.preventDefault();
     if (!draft) return;
@@ -101,15 +104,16 @@ function AddressesTab() {
     dispatch({ type: 'save-address', address: { id: draft.id || newId('ADDR'), label: draft.label.trim() || 'Saved address', name: draft.name.trim(), phone: draft.phone, line: draft.line.trim(), city: draft.city.trim(), pincode: draft.pincode } });
     setMessage(draft.id ? 'Address updated.' : 'Address added.');
     setDraft(null);
+    setFocusId('addresses-title');
   }
-  return <section aria-labelledby="addresses-title"><h2 id="addresses-title">Addresses</h2>
+  return <section aria-labelledby="addresses-title"><h2 id="addresses-title" tabIndex={-1}>Addresses</h2>
     <p className="save-note" role="status">{message}</p>
     {state.addresses.length === 0 && !draft && <EmptyState title="No saved addresses" action={<button type="button" className="btn btn--primary" onClick={() => open()}>Add an address</button>}>Add an address to pick it quickly at checkout.</EmptyState>}
     {state.addresses.map(a => <article className="history-item address-card" key={a.id}>
       <h3>{a.label}</h3><p>{a.name} · {a.phone}</p><p>{a.line}, {a.city} – {a.pincode}</p>
       {deleting === a.id
-        ? <div className="confirm-row" role="alert"><p>Delete this address?</p><div className="btn-row"><button type="button" className="btn btn--primary" onClick={() => { dispatch({ type: 'delete-address', id: a.id }); setDeleting(null); setMessage('Address deleted.'); }}>Delete address</button><button type="button" className="btn btn--secondary" onClick={() => setDeleting(null)}>Keep address</button></div></div>
-        : <div className="btn-row"><button type="button" className="btn btn--secondary" aria-label={`Edit ${a.label}`} onClick={() => open(a)}>Edit address</button><button type="button" className="btn btn--secondary" aria-label={`Delete ${a.label}`} onClick={() => { setDeleting(a.id); setDraft(null); setMessage(''); }}>Delete address</button></div>}
+        ? <div className="confirm-row" role="alert"><p>Delete this address?</p><div className="btn-row"><button type="button" className="btn btn--primary" onClick={() => { dispatch({ type: 'delete-address', id: a.id }); setDeleting(null); setMessage('Address deleted.'); setFocusId('addresses-title'); }}>Delete address</button><button type="button" id={`address-keep-${a.id}`} className="btn btn--secondary" onClick={() => { setDeleting(null); setFocusId(`address-delete-${a.id}`); }}>Keep address</button></div></div>
+        : <div className="btn-row"><button type="button" className="btn btn--secondary" aria-label={`Edit address, ${a.label}`} onClick={() => open(a)}>Edit address</button><button type="button" id={`address-delete-${a.id}`} className="btn btn--secondary" aria-label={`Delete address, ${a.label}`} onClick={() => { setDeleting(a.id); setDraft(null); setMessage(''); setFocusId(`address-keep-${a.id}`); }}>Delete address</button></div>}
     </article>)}
     {draft ? <form className="account-form address-form" onSubmit={save} noValidate aria-label={draft.id ? 'Edit address' : 'Add an address'}>
       <h3>{draft.id ? 'Edit address' : 'Add an address'}</h3>
@@ -121,7 +125,7 @@ function AddressesTab() {
         <TextField id="address-city" label="City" autoComplete="address-level2" value={draft.city} onChange={set('city')} error={errors.city}/>
         <TextField id="address-pincode" label="Pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={draft.pincode} onChange={set('pincode')} error={errors.pincode}/>
       </div>
-      <div className="btn-row"><button type="submit" className="btn btn--primary">Save address</button><button type="button" className="btn btn--secondary" onClick={() => setDraft(null)}>Cancel</button></div>
+      <div className="btn-row"><button type="submit" className="btn btn--primary">Save address</button><button type="button" className="btn btn--secondary" onClick={() => { setDraft(null); setFocusId('addresses-title'); }}>Cancel</button></div>
     </form> : state.addresses.length > 0 && <div className="btn-row"><button type="button" className="btn btn--primary" onClick={() => open()}>Add an address</button></div>}
   </section>;
 }
@@ -159,7 +163,7 @@ function PrivacyTab() {
   return <section aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy and settings</h2>
     <h3>What is stored, and where</h3>
     <ul className="plain-list">
-      <li>Your name, email and mobile number, saved addresses, bag, orders, returns, Eco points and notification choices.</li>
+      <li>Your name, email and mobile number, saved addresses, cart, orders, returns, Eco points and notification choices.</li>
       <li>All of it lives in this browser only. Nothing is sent to a server, and another browser or device will not see it.</li>
       <li>Any password you type at log in is checked for length and thrown away. It is never stored.</li>
       <li>For a prescription, only the file name is kept, never the file. Circura never asks for card numbers, UPI ids or bank details.</li>

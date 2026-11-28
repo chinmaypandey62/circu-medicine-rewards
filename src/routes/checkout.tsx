@@ -31,7 +31,7 @@ function Checkout() {
 
   if (!ready || placing) return <><PageIntro eyebrow="CHECKOUT" title="Checkout"/><div className="container-site page-content"><p aria-live="polite">{placing ? 'Placing your order…' : 'Loading your checkout…'}</p></div></>;
   if (!state.session.signedIn) return <><PageIntro eyebrow="CHECKOUT" title="Checkout"/><div className="container-site page-content"><SignInGate title="Log in to check out">Checkout needs a demo sign-in. Only your name and email are kept, in this browser.</SignInGate></div></>;
-  if (!state.cart.length) return <><PageIntro eyebrow="CHECKOUT" title="Checkout"/><div className="container-site page-content"><EmptyState title="Your bag is empty" action={<ShopLink>Shop medicines</ShopLink>}>Add a medicine to your bag, then come back to check out.</EmptyState></div></>;
+  if (!state.cart.length) return <><PageIntro eyebrow="CHECKOUT" title="Checkout"/><div className="container-site page-content"><EmptyState title="Your cart is empty" action={<ShopLink>Shop medicines</ShopLink>}>Add a medicine to your cart, then come back to check out.</EmptyState></div></>;
 
   const addressChoice = choice || state.addresses[0]?.id || NEW_ADDRESS;
   const needsPrescription = state.cart.some(line => productById(line.productId)?.rx);
@@ -67,10 +67,12 @@ function Checkout() {
       <form className="two-column checkout-form" onSubmit={submit} noValidate>
         <div>
           <section className="form-section" aria-labelledby="checkout-address-title"><h2 id="checkout-address-title">Delivery address</h2>
+            <fieldset className="fieldset"><legend className="field-label">Saved addresses</legend>
             <div className="choice-list">
               {state.addresses.map(a => <label className="choice" key={a.id}><input type="radio" name="address" checked={addressChoice === a.id} onChange={() => setChoice(a.id)}/><span>{a.name} · {a.label}<small>{a.line}, {a.city} – {a.pincode} · {a.phone}</small></span></label>)}
               <label className="choice"><input type="radio" name="address" checked={addressChoice === NEW_ADDRESS} onChange={() => setChoice(NEW_ADDRESS)}/><span>Add a new address</span></label>
             </div>
+            </fieldset>
             {addressChoice === NEW_ADDRESS && <div className="form-grid new-address">
               <TextField id={fieldId('name')} label="Full name" autoComplete="name" value={newAddress.name} onChange={setAddressField('name')} error={errors.name}/>
               <TextField id={fieldId('phone')} label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={newAddress.phone} onChange={setAddressField('phone')} error={errors.phone}/>
@@ -81,7 +83,7 @@ function Checkout() {
           </section>
 
           {needsPrescription && <section className="form-section" aria-labelledby="checkout-rx-title"><h2 id="checkout-rx-title">Prescription</h2>
-            <p className="section-note">An item in your bag needs a prescription. Upload a PDF, JPG or PNG file. Only the file name is kept.</p>
+            <p className="section-note">An item in your cart needs a prescription. Upload a PDF, JPG or PNG file. Only the file name is kept.</p>
             <label className="field-label" htmlFor={fieldId('prescription')}>Prescription file</label>
             <input id={fieldId('prescription')} className="field" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={e => setPrescription(e.target.files?.[0]?.name ?? '')} aria-invalid={errors.prescription ? true : undefined} aria-describedby={errors.prescription ? `${fieldId('prescription')}-error` : undefined}/>
             {prescription && <p className="field-hint" aria-live="polite">Selected: {prescription}</p>}
@@ -91,7 +93,7 @@ function Checkout() {
           <section className="form-section" aria-labelledby="checkout-return-title"><h2 id="checkout-return-title">Waste return</h2>
             <label className="check-label"><input type="checkbox" checked={wasteOn} onChange={e => setWasteOn(e.target.checked)}/>Add a waste return to this delivery</label>
             <p className="section-note">Hand over a packed bag at delivery. You earn {RETURN_POINTS} Eco points once the partner verifies it.</p>
-            {wasteOn && <div className="return-fields" aria-live="polite">
+            {wasteOn && <div className="return-fields">
               <fieldset className="fieldset"><legend className="field-label">Items to return</legend>
                 <div className="choice-list">{wasteTypes.map((type, i) => <label className="choice" key={type}><input id={i === 0 ? fieldId('wasteTypes') : undefined} type="checkbox" checked={types.includes(type)} onChange={() => toggleType(type)} aria-invalid={errors.wasteTypes ? true : undefined} aria-describedby={errors.wasteTypes ? `${fieldId('wasteTypes')}-error` : undefined}/><span>{type}</span></label>)}</div>
                 {errors.wasteTypes && <FieldError id={fieldId('wasteTypes')}>{errors.wasteTypes}</FieldError>}
