@@ -10,6 +10,7 @@ const sessionSchema = z.object({ signedIn: z.boolean(), name: z.string(), email:
 const prefsSchema = z.object({ orderUpdates: z.boolean(), returnUpdates: z.boolean(), offers: z.boolean() });
 export const stateSchema = z.object({ version: z.literal(1), cart: z.array(cartLineSchema), profile: z.object({ name: z.string(), email: z.string(), phone: z.string() }), addresses: z.array(addressSchema), orders: z.array(orderSchema), returns: z.array(returnSchema), available: z.number().nonnegative(), redeemed: z.number().nonnegative(), transactions: z.array(transactionSchema), session: sessionSchema.default({ signedIn: false, name: '', email: '' }), prefs: prefsSchema.default({ orderUpdates: true, returnUpdates: true, offers: false }) });
 export const RETURN_POINTS = 80;
+export const FREE_DELIVERY_FROM = 499;
 export type Address = z.infer<typeof addressSchema>;
 export type CartLine = z.infer<typeof cartLineSchema>;
 export type WasteReturn = z.infer<typeof returnSchema>;
@@ -29,7 +30,7 @@ export const initialState: DemoState = {
 };
 export function cartTotals(cart: CartLine[], available = 0, useRewards = false) {
   const subtotal = cart.reduce((sum, line) => sum + (productById(line.productId)?.price ?? 0) * line.quantity, 0);
-  const shipping = subtotal === 0 || subtotal >= 499 ? 0 : 40;
+  const shipping = subtotal === 0 || subtotal >= FREE_DELIVERY_FROM ? 0 : 40;
   const redeemed = useRewards ? Math.min(available, 100, Math.floor(subtotal * 0.2)) : 0;
   return { subtotal, shipping, redeemed, total: subtotal + shipping - redeemed };
 }

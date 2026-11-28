@@ -5,9 +5,8 @@ import { toast } from 'sonner';
 import { EmptyState, ProductCard, ShopLink } from '@/components/circura/shared';
 import { useDemo } from '@/components/circura/demo-provider';
 import { productById, products, money } from '@/lib/circura/catalogue';
-import { cartTotals, RETURN_POINTS } from '@/lib/circura/state';
+import { cartTotals, FREE_DELIVERY_FROM, RETURN_POINTS } from '@/lib/circura/state';
 import { pageHead } from '@/lib/circura/metadata';
-const FREE_DELIVERY_FROM = 499;
 export const Route = createFileRoute('/product/$productId')({
   head: ({ params }) => {
     const product = productById(params.productId);
@@ -57,10 +56,13 @@ function ProductDetail() {
         <p className="detail-description">{product.description}</p>
         {product.rx && <div className="demo-notice detail-rx"><ShieldCheck size={17}/><div><strong>Prescription required.</strong> Upload your prescription at checkout. Our pharmacist checks it before the order is dispatched.</div></div>}
         <div className="product-buy">
-          <div className="quantity-control" role="group" aria-label="Quantity">
-            <button type="button" disabled={quantity <= 1} aria-label="Decrease quantity" onClick={() => setQuantity(q => Math.max(1, q - 1))}><Minus size={16}/></button>
-            <span aria-live="polite">{quantity}</span>
-            <button type="button" disabled={quantity >= 10} aria-label="Increase quantity" onClick={() => setQuantity(q => Math.min(10, q + 1))}><Plus size={16}/></button>
+          <div className="product-quantity">
+            <span className="field-label" id="product-quantity-label">Quantity</span>
+            <div className="quantity-control" role="group" aria-labelledby="product-quantity-label">
+              <button type="button" aria-disabled={quantity <= 1} aria-label="Decrease quantity" onClick={() => { if (quantity > 1) setQuantity(quantity - 1); }}><Minus size={16}/></button>
+              <span aria-live="polite">{quantity}</span>
+              <button type="button" aria-disabled={quantity >= 10} aria-label="Increase quantity" onClick={() => { if (quantity < 10) setQuantity(quantity + 1); }}><Plus size={16}/></button>
+            </div>
           </div>
           <button type="button" ref={addRef} className="btn btn--primary" disabled={!ready} onClick={addToCart}>Add to cart</button>
           <Link to="/cart" className="btn btn--secondary">View cart</Link>

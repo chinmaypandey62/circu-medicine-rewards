@@ -138,7 +138,7 @@ function RootComponent() {
         <SiteHeader />
         <main id="main-content" data-route={pathname === '/' ? 'home' : undefined}><Outlet /></main>
         <SiteFooter closing={pathname === '/'} />
-        <Toaster position="bottom-right" />
+        <Toaster />
       </DemoProvider>
     </QueryClientProvider>
   );

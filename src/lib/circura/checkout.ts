@@ -1,4 +1,5 @@
-import { validAddress, type Address } from './state';
+import { productById } from './catalogue';
+import { FREE_DELIVERY_FROM, validAddress, type Address, type CartLine } from './state';
 
 export const paymentMethods = ['UPI', 'Card', 'Cash on delivery'] as const;
 export const NEW_ADDRESS = 'new';
@@ -46,6 +47,24 @@ export function validateCheckout(form: CheckoutForm): CheckoutErrors {
   if (!paymentMethods.some(m => m === form.payment)) errors.payment = 'Choose a payment method.';
   return errors;
 }
+
+/** Which checkout sections are complete. The waste return counts as done when it is off. */
+export function checkoutSectionsDone(form: CheckoutForm) {
+  const errors = validateCheckout(form);
+  const none = (...fields: CheckoutField[]) => fields.every(field => !errors[field]);
+  return {
+    address: none('name', 'phone', 'line', 'city', 'pincode'),
+    prescription: none('prescription'),
+    waste: none('wasteTypes', 'slot', 'packed'),
+    payment: none('payment'),
+  };
+}
+
+/** Rupees saved against MRP across the cart. */
+export const cartSavings = (cart: CartLine[]) => cart.reduce((sum, line) => { const p = productById(line.productId); return sum + (p ? (p.mrp - p.price) * line.quantity : 0); }, 0);
+
+/** Rupees still needed for free delivery; zero once reached. */
+export const freeDeliveryGap = (subtotal: number) => Math.max(0, FREE_DELIVERY_FROM - subtotal);
 
 /** An id such as CIR-123456: a prefix and six digits that never start with 0. */
 export function newId(prefix: string, random: () => number = Math.random) {

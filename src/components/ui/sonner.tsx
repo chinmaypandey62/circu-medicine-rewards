@@ -1,10 +1,26 @@
+import { useEffect, useState } from "react";
 import { Toaster as Sonner } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
+/** Under 640px toasts sit at the top so they never cover a sticky bottom bar. */
+function useNarrowScreen() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 639px)");
+    const update = () => setNarrow(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return narrow;
+}
+
 const Toaster = ({ ...props }: ToasterProps) => {
+  const narrow = useNarrowScreen();
   return (
     <Sonner
+      position={narrow ? "top-center" : "bottom-right"}
       className="toaster group"
       toastOptions={{
         classNames: {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { collectionSlots, wasteTypes } from '@/lib/circura/catalogue';
-import { newId, redirectTarget, signInName, validEmail, validateCheckout, type CheckoutForm } from '@/lib/circura/checkout';
+import { cartSavings, checkoutSectionsDone, freeDeliveryGap, newId, NEW_ADDRESS, redirectTarget, signInName, validEmail, validateCheckout, type CheckoutForm } from '@/lib/circura/checkout';
 
 const valid: CheckoutForm = {
   addressChoice: 'ADDR-1',
@@ -80,5 +80,36 @@ describe('sign-in helpers', () => {
     expect(validEmail('a@b.co')).toBe(true);
     expect(validEmail('a@b')).toBe(false);
     expect(validEmail('a b@c.co')).toBe(false);
+  });
+});
+
+describe('cartSavings', () => {
+  it('adds up MRP minus price over every line', () => {
+    expect(cartSavings([{ productId: 'everyday-care', quantity: 3 }, { productId: 'daily-wellness', quantity: 1 }])).toBe(10 * 3 + 50);
+  });
+  it('is zero for an empty cart and ignores unknown products', () => {
+    expect(cartSavings([])).toBe(0);
+    expect(cartSavings([{ productId: 'nope', quantity: 2 }])).toBe(0);
+  });
+});
+
+describe('freeDeliveryGap', () => {
+  it('is the rupees still needed to reach free delivery', () => {
+    expect(freeDeliveryGap(45)).toBe(454);
+    expect(freeDeliveryGap(498)).toBe(1);
+  });
+  it('is zero once the subtotal reaches the threshold', () => {
+    expect(freeDeliveryGap(499)).toBe(0);
+    expect(freeDeliveryGap(900)).toBe(0);
+  });
+});
+
+describe('checkoutStepDone', () => {
+  it('marks each section done only when its own fields are valid', () => {
+    expect(checkoutSectionsDone({ ...valid, payment: '' })).toEqual({ address: true, prescription: true, waste: true, payment: false });
+    expect(checkoutSectionsDone({ ...valid, addressChoice: NEW_ADDRESS })).toMatchObject({ address: false });
+    expect(checkoutSectionsDone({ ...valid, needsPrescription: true })).toMatchObject({ prescription: false });
+    expect(checkoutSectionsDone({ ...valid, wasteOn: true })).toMatchObject({ waste: false });
+    expect(checkoutSectionsDone({ ...valid, wasteOn: true, wasteTypes: [wasteTypes[0]!], slot: collectionSlots[0]!, packed: true })).toMatchObject({ waste: true });
   });
 });
