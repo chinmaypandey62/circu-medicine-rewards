@@ -3,7 +3,8 @@
   kind: product (page type product, site-kind other): an online pharmacy selling goods, plus doorstep take-back.
   deal: hero photo (film dealt first: no film; product dealt next: the packaging fills half the frame, so dealt again);
         palette: the client's own brand colours from the deck (forest, sage, mist, ivory, amber) via start.mjs brand;
-        type: Bricolage Grotesque / Figtree (first pairing dealt for product); nav-mega; footer-columns;
+        type: Onest (third pairing dealt for product: Bricolage's narrow ink-trapped letters and Archivo's wide technical
+        ones both clash with the logo's round geometric wordmark); nav-mega; footer-columns;
         close-photo dealt, no unused photograph left, so close-type; rhythm dark-band; buttons block; mark: the client's logo.
   moment: word-highlight in #how (the one statement the page stands on: what happens to the returned bag).
   pictures: never cropped top or bottom. The hero photograph stands at full height on the right over a ground
@@ -96,20 +97,19 @@ function Home() {
       <img className="hero__bg" src={hero} alt="A Circura paper bag beside medicine boxes, a bottle and blister strips" width={1536} height={1024} fetchPriority="high"/>
       <div className="wrap">
         <div className="hero-text">
-          <p className="hero__notice">A prototype for usability testing: no real orders, payments or pickups</p>
-          <h1 id="hero-h">Online pharmacy with take-back</h1>
-          <p className="hero__lead">Order medicines and everyday essentials for your home. When the order arrives, hand the rider your empty medicine packs and sealed expired tablets, and earn Eco points.</p>
+          <p className="hero__kicker">Medicines delivered, packs collected</p>
+          <h1 id="hero-h" data-enter-whole><span className="hero__line"><span>Online pharmacy</span></span> <span className="hero__line"><span>with take-back</span></span></h1>
+          <p className="hero__lead">Order what your household needs. When it arrives, hand the rider your empty packs and sealed expired tablets, and earn points on your next order.</p>
           <div className="btn-row">
             <Link to="/shop" className="btn btn--primary">Shop medicines</Link>
             <a href="#returns" className="btn btn--secondary">See what we collect</a>
           </div>
         </div>
-        <ul className="hero__facts" aria-label="Delivery and returns">
-          <li><strong>Free delivery</strong> from ₹499</li>
-          <li><strong>Empty packs</strong> collected at the door</li>
-          <li><strong>3 slots</strong> from 9 am to 6 pm</li>
-          <li><strong>1 point = ₹1</strong> on your next order</li>
-        </ul>
+        <dl className="hero__facts" aria-label="Delivery and returns">
+          <div><dt>₹499</dt><dd>free delivery from</dd></div>
+          <div><dt>3 slots</dt><dd>9 am to 6 pm, the day it arrives</dd></div>
+          <div><dt>{RETURN_POINTS} points</dt><dd>for each verified return</dd></div>
+        </dl>
       </div>
     </section>
 

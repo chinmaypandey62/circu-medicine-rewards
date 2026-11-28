@@ -14,6 +14,9 @@ export function Wordmark({ className = 'nav__logo' }: { className?: string }) {
   return <Link to="/" className={className} aria-label="Circura home"><img src={logo} alt="Circura" width={473} height={112}/></Link>;
 }
 
+// the desktop bar keeps four destinations; Home is the logo and My account sits with the cart on the right
+const barLinks = navigation.filter(l => l.to !== '/' && l.to !== '/account');
+
 function ShopPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   return <div id="shop-categories" className="mega" data-open={open} hidden={!open}>
     <div className="mega__inner">
@@ -38,6 +41,16 @@ export function SiteHeader() {
 
   // close both on navigation
   useEffect(() => { setOpen(false); setMega(null); }, [pathname]);
+
+  // on Home the bar sits on the hero's own ground until the page moves
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  const overHero = pathname === '/' && !scrolled && !open && !megaOpen;
 
   // the sheet: the page behind is inert, focus moves into it and back to the toggle, Escape or a wide screen closes it
   useEffect(() => {
@@ -65,12 +78,12 @@ export function SiteHeader() {
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
   }, [megaOpen]);
 
-  return <header className="nav">
+  return <header className={`nav${overHero ? ' nav--over' : ''}`}>
     <div className="wrap nav__bar">
       <a href="#main-content" className="skip-link">Skip to content</a>
-      <Wordmark/>
+      <div className="nav__brand"><Wordmark/><span className="nav__tag">Prototype</span></div>
       <nav className="nav__links" aria-label="Main">
-        {navigation.map(link => link.to === '/shop'
+        {barLinks.map(link => link.to === '/shop'
           ? <div className="nav__item nav__item--mega" key={link.to} ref={megaRef} onMouseEnter={() => setMega(m => m ?? 'hover')} onMouseLeave={() => setMega(m => m === 'hover' ? null : m)}>
               <Link to={link.to} className="nav__link">{link.label}</Link>
               <button type="button" ref={megaButtonRef} className="nav__more" aria-expanded={megaOpen} aria-controls="shop-categories" aria-label="Medicine categories" onClick={() => setMega(m => m === 'click' ? null : 'click')}><ChevronDown size={16} strokeWidth={2}/></button>
@@ -82,6 +95,7 @@ export function SiteHeader() {
         {ready && (state.session.signedIn
           ? <Link to="/account" className="nav__login" aria-label={`Signed in as ${firstName}, open my account`}><UserRound size={18} strokeWidth={1.7}/><span>{firstName}</span></Link>
           : <Link to="/login" className="nav__login">Log in</Link>)}
+        <span className="nav__divider" aria-hidden="true"/>
         <Link to="/cart" className="nav__icon" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}><ShoppingBag size={22} strokeWidth={1.7}/>{count > 0 && <span className="nav__count">{count}</span>}</Link>
         <button type="button" ref={toggleRef} className="nav__icon nav__toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <X size={24}/> : <Menu size={24}/>}</button>
       </div>

@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Figtree:wght@400..600&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: "/assets/motion/motion.css" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
@@ -113,7 +113,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         {/* the hero's words wait for the motion layer instead of flashing (taste-skill motion.md) */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700);window.__kitImport=u=>import(u)" }} />
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('m-enter','m-enter-done');window.__kitImport=u=>import(u)" }} />
       </head>
       <body>
         {children}
