@@ -13,7 +13,7 @@
   screens at 1440x900: hero 1, shop 1, how 1 (moment), journey 2 (moment), closing footer 1.
 */
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useLayoutEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
 import { useDemo } from '@/components/circura/demo-provider';
 import { productById, categories, money, wasteTypes, excludedItems, type Product } from '@/lib/circura/catalogue';
@@ -62,7 +62,7 @@ function FrameTrack() {
   const stages = [['Requested', 'With order CIR-208415'], ['Collected by the rider', 'Today, 12 pm – 3 pm'], ['Checked by our partner', 'Usually within 2 days'], ['Sent for authorised disposal', 'After the check']];
   return <div className="ui-card" role="img" aria-label="Return tracking: requested, collected by the rider, then checked by our partner and sent for authorised disposal">
     <div className="ui-card__head"><span>Return RET-1042</span><span className="ui-pill ui-pill--ok">Collected</span></div>
-    <ol className="ui-track"><span className="ui-track__line" aria-hidden="true"><span className="ui-track__fill"/></span>
+    <ol className="ui-track">
       {stages.map(([title, note], i) => <li key={title} className={i < 2 ? 'is-done' : i === 2 ? 'is-next' : undefined}><span className="ui-track__dot"/><span><strong>{title}</strong><small>{note}</small></span></li>)}
     </ol>
     <p className="ui-foot">In the bag: {wasteTypes.length} item types, packed and closed</p>
@@ -71,13 +71,14 @@ function FrameTrack() {
 
 function FrameWallet() {
   return <div className="ui-card" role="img" aria-label={`Eco Wallet: ${RETURN_POINTS} points from return RET-1042 move from pending to available, 320 points available`}>
-    <div className="ui-card__head"><span>Eco Wallet</span><span className="ui-muted">Available</span></div>
+    <div className="ui-card__head"><span>Eco Wallet</span><span className="ui-muted">Return RET-1042</span></div>
+    <p className="ui-label">Available to use</p>
     <p className="ui-balance"><span className="ui-balance__old">240</span><span className="ui-balance__new">320</span><small>points</small></p>
     <ul className="ui-rows">
       <li><span>Waste return RET-1042</span><b>+{RETURN_POINTS}</b><span className="ui-flip"><span className="ui-pill ui-pill--wait">Pending</span><span className="ui-pill ui-pill--ok">Available</span></span></li>
       <li><span>Welcome points</span><b>+240</b><span className="ui-pill ui-pill--ok">Available</span></li>
     </ul>
-    <p className="ui-foot">On a ₹500 order, <strong>100 points</strong> take ₹100 off. You pay ₹400.</p>
+    <p className="ui-foot">On a ₹500 order, <strong>100 points</strong> take ₹100 off.</p>
   </div>;
 }
 
@@ -94,6 +95,16 @@ function Home() {
     let gone = false;
     void kitImport<Moments>('/assets/moments/moments.js').then(m => { mod = m; if (!gone && root) m.mountAll(root); });
     return () => { gone = true; if (mod && root) mod.unmountAll(root); };
+  }, []);
+
+  // the journey's frames hold their first state until the section is on screen: the moment opens step 1 at load,
+  // so without this the first frame would play its change while the visitor is still in the hero
+  useEffect(() => {
+    const el = document.getElementById('journey');
+    if (!el || !('IntersectionObserver' in window)) { el?.classList.add('is-seen'); return; }
+    const io = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { el.classList.add('is-seen'); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return <>
