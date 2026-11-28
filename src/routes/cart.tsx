@@ -1,14 +1,49 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Trash2, ArrowRight, Recycle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Trash2, Recycle } from 'lucide-react';
 import { PageIntro, DemoNotice, QuantityControl, EmptyState, ShopLink } from '@/components/circura/shared';
 import { useDemo } from '@/components/circura/demo-provider';
 import { productById, money } from '@/lib/circura/catalogue';
 import { cartTotals } from '@/lib/circura/state';
 import { pageHead } from '@/lib/circura/metadata';
-export const Route = createFileRoute('/cart')({ head: () => pageHead('Your demo cart', 'Review your sample CIRCURA cart, update quantities, and explore a simulated checkout with an optional medicine-waste return.'), component: Cart });
+export const Route = createFileRoute('/cart')({ head: () => pageHead('Your cart', 'Review your CIRCURA cart, change quantities and go to checkout. This is a prototype: no payment is taken and nothing is delivered.'), component: Cart });
 function Cart() {
   const { state, dispatch, ready } = useDemo();
   const totals = cartTotals(state.cart);
-  return <><PageIntro eyebrow="YOUR CIRCLE OF CARE" title="Your shopping bag">Thoughtful essentials, ready for your next step.</PageIntro><div className="container-site page-content"><DemoNotice>No medicines are purchased and no payment is collected in this demo.</DemoNotice>{!ready ? <p className="py-10 text-sm">Loading your demo cart…</p> : !state.cart.length ? <EmptyState title="A little room for care" action={<ShopLink/>}>Your demo bag is empty. Explore our sample essentials to get started.</EmptyState> : <div className="two-column"><div>{state.cart.map(line => { const product = productById(line.productId); if (!product) return null; return <article className="cart-item" key={line.productId}><Link to="/product/$productId" params={{ productId: product.id }}><img src={product.image} alt={`${product.name} sample`}/></Link><div><Link to="/product/$productId" params={{ productId: product.id }}><h3>{product.name}</h3></Link><p className="text-xs text-muted-foreground my-2">{product.pack} {product.rx && <span className="rx-badge ml-2">Sample Rx required</span>}</p><QuantityControl id={product.id} quantity={line.quantity}/></div><div className="cart-item-actions text-right"><span className="text-primary font-medium">{money(product.price * line.quantity)}</span><Button variant="ghost" size="icon" className="ml-2" aria-label={`Remove ${product.name}`} onClick={() => dispatch({ type: 'remove', productId: product.id })}><Trash2 size={16}/></Button></div></article>; })}<Button asChild variant="link" className="mt-5 px-0"><Link to="/shop">Continue shopping<ArrowRight size={15}/></Link></Button></div><aside className="summary-panel"><h2>Order summary</h2><div className="summary-line"><span>Sample subtotal</span><span>{money(totals.subtotal)}</span></div><div className="summary-line"><span>Demo delivery</span><span>{totals.shipping ? money(totals.shipping) : 'Free'}</span></div><p className="text-[11px] text-muted-foreground mt-3">Free demo delivery on sample orders of ₹499 or more.</p><div className="summary-line summary-total"><span>Demo total</span><span>{money(totals.total)}</span></div><Button asChild size="lg" className="w-full mt-6"><Link to="/checkout">Demo checkout<ArrowRight size={16}/></Link></Button><p className="text-[11px] text-muted-foreground text-center mt-3">No real payment or delivery</p><div className="mt-6 border-t border-border pt-4 text-xs text-primary flex gap-2"><Recycle size={18} className="shrink-0"/>Close the circle: add a medicine-waste return at checkout.</div></aside></div>}</div></>;
+  return <>
+    <PageIntro eyebrow="CART" title="Your cart">Check your items, then go to checkout.</PageIntro>
+    <div className="container-site page-content">
+      <DemoNotice>No medicines are purchased and no payment is collected.</DemoNotice>
+      {!ready ? <p className="py-10" aria-live="polite">Loading your cart…</p> : !state.cart.length ? <EmptyState title="Your cart is empty" action={<ShopLink/>}>Add a medicine or essential from the shop to get started.</EmptyState> : <div className="two-column">
+        <div>
+          {state.cart.map(line => {
+            const product = productById(line.productId);
+            if (!product) return null;
+            return <article className="cart-item" key={line.productId}>
+              <Link to="/product/$productId" params={{ productId: product.id }} className="cart-item__media" tabIndex={-1} aria-hidden="true"><img src={product.image} alt="" width={627} height={627}/></Link>
+              <div>
+                <h3><Link to="/product/$productId" params={{ productId: product.id }}>{product.name}</Link></h3>
+                <p className="cart-item__pack">{product.pack}{product.rx && <span className="rx-badge">Prescription required</span>}</p>
+                <QuantityControl id={product.id} quantity={line.quantity}/>
+              </div>
+              <div className="cart-item-actions">
+                <span className="cart-item__price">{money(product.price * line.quantity)}</span>
+                <button type="button" className="icon-btn" aria-label={`Remove ${product.name}`} onClick={() => dispatch({ type: 'remove', productId: product.id })}><Trash2 size={18}/></button>
+              </div>
+            </article>;
+          })}
+          <Link to="/shop" className="link continue-link">Continue shopping</Link>
+        </div>
+        <aside className="summary-panel">
+          <h2>Order summary</h2>
+          <div className="summary-line"><span>Subtotal</span><span>{money(totals.subtotal)}</span></div>
+          <div className="summary-line"><span>Delivery</span><span>{totals.shipping ? money(totals.shipping) : 'Free'}</span></div>
+          <p className="summary-note">Delivery is free on orders of ₹499 or more.</p>
+          <div className="summary-line summary-total"><span>Total</span><span>{money(totals.total)}</span></div>
+          <Link to="/checkout" className="btn btn--primary summary-submit">Go to checkout</Link>
+          <p className="summary-note summary-note--center">No real payment or delivery</p>
+          <div className="summary-return"><Recycle size={18}/>Add a waste return at checkout and earn Eco points.</div>
+        </aside>
+      </div>}
+    </div>
+  </>;
 }

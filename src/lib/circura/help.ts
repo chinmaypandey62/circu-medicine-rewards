@@ -21,13 +21,13 @@ const askLocal = 'ask your municipal corporation or a local authorised biomedica
 
 export const faqGroups = [
   { title: 'Ordering', items: [
-    { question: 'How do I place an order?', answer: 'Find a medicine in the shop, add it to your bag and open your bag. Log in with the demo sign-in, choose a delivery address and a payment method, then place the order.' },
+    { question: 'How do I place an order?', answer: 'Find a medicine in the shop, add it to your cart and open your cart. Log in with the demo sign-in, choose a delivery address and a payment method, then place the order.' },
     { question: 'Which payment methods can I choose?', answer: 'UPI, card or cash on delivery. You only choose a method. Circura never asks for a card number, UPI id or bank details, and no payment is taken.' },
     { question: 'What does delivery cost?', answer: 'Delivery is free on orders of ₹499 or more. Below that it is ₹40.' },
     { question: 'Where can I see my orders?', answer: 'Open My account and choose Orders. Orders are kept in this browser only.' },
   ] },
   { title: 'Prescriptions', items: [
-    { question: 'When do I need to upload a prescription?', answer: 'When a medicine in your bag is marked Rx, checkout asks for a prescription file before you can place the order.' },
+    { question: 'When do I need to upload a prescription?', answer: 'When a medicine in your cart is marked Rx, checkout asks for a prescription file before you can place the order.' },
     { question: 'Which files can I upload, and what is kept?', answer: 'A PDF, JPG or PNG file. Only the file name is kept. The contents of the file are never read or stored.' },
     { question: 'Is my prescription reviewed?', answer: 'No. This is a prototype, so no pharmacist or clinician looks at the file.' },
   ] },
