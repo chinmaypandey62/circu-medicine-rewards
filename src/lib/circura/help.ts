@@ -17,23 +17,25 @@ export function validateContact(form: Contact): ContactErrors {
   return errors;
 }
 
-const askLocal = 'ask your municipal corporation or a local authorised biomedical waste facility.';
+export const askLocal = 'Not collected. Ask your municipal corporation or a local authorised biomedical waste facility where to take it.';
 
-export const faqGroups = [
+export type FaqGroup = { title: string; items: { question: string; answer: string }[] };
+
+export const faqGroups: FaqGroup[] = [
   { title: 'Ordering', items: [
     { question: 'How do I place an order?', answer: 'Find a medicine in the shop, add it to your cart and open your cart. Log in, choose a delivery address and a payment method, then place the order.' },
-    { question: 'Which payment methods can I choose?', answer: 'UPI, card or cash on delivery. You only choose a method. Circura never asks for a card number, UPI id or bank details, and no payment is taken.' },
+    { question: 'Which payment methods can I choose?', answer: 'UPI, card or cash on delivery. Circura never asks for a card number, UPI id or bank details.' },
     { question: 'What does delivery cost?', answer: 'Delivery is free on orders of ₹499 or more. Below that it is ₹40.' },
-    { question: 'Where can I see my orders?', answer: 'Open My account and choose Orders. Orders are kept in this browser only.' },
+    { question: 'Where can I see my orders?', answer: 'Open My account and choose Orders.' },
   ] },
   { title: 'Prescriptions', items: [
     { question: 'When do I need to upload a prescription?', answer: 'When a medicine in your cart is marked Rx, checkout asks for a prescription file before you can place the order.' },
-    { question: 'Which files can I upload, and what is kept?', answer: 'A PDF, JPG or PNG file. Only the file name is kept. The contents of the file are never read or stored.' },
+    { question: 'Which files can I upload?', answer: 'A PDF, JPG or PNG file.' },
     { question: 'Is my prescription reviewed?', answer: 'Yes. Our pharmacist checks the prescription before your order is dispatched.' },
   ] },
   { title: 'Returns and disposal', items: [
     { question: 'What can I return?', answer: `${wasteTypes.join('; ')}.` },
-    { question: 'What is not collected?', answer: `${excludedItems.join('; ')}. For these, ${askLocal}` },
+    { question: 'What is not collected?', answer: `${excludedItems.join('; ')}. ${askLocal}` },
     { question: 'How does a return work?', answer: 'Add a waste return at checkout or book one on the Return waste page. Choose the items and a collection slot, pack them in a closed bag, and hand the bag to the rider. A partner then verifies the items.' },
     { question: 'Can I book a return without an order?', answer: 'Yes. Log in and book a standalone return on the Return waste page.' },
   ] },
@@ -44,3 +46,14 @@ export const faqGroups = [
     { question: 'Where do I see my points?', answer: 'Open Eco Wallet to see your available, pending and redeemed points and your history.' },
   ] },
 ];
+
+export const faqGroupId = (group: FaqGroup) => `faq-${group.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+/** The questions whose text contains the search, ignoring case, in their groups. Groups with no match are left out. */
+export function filterFaqGroups(groups: FaqGroup[], query: string): FaqGroup[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return groups;
+  return groups
+    .map(group => ({ ...group, items: group.items.filter(item => `${item.question} ${item.answer}`.toLowerCase().includes(needle)) }))
+    .filter(group => group.items.length > 0);
+}

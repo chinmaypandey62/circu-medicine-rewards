@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { accountTabs, parseTab, validateProfile } from '@/lib/circura/account';
 import { validateAddressFields } from '@/lib/circura/checkout';
-import { contactTopics, faqGroups, validateContact } from '@/lib/circura/help';
+import { contactTopics, faqGroups, filterFaqGroups, validateContact } from '@/lib/circura/help';
 import { RETURN_POINTS } from '@/lib/circura/state';
 import { excludedItems, wasteTypes } from '@/lib/circura/catalogue';
 
@@ -58,5 +58,23 @@ describe('faqGroups', () => {
     for (const item of [...wasteTypes, ...excludedItems]) expect(text.toLowerCase()).toContain(item.toLowerCase());
     expect(text).toContain('municipal corporation');
     expect(text).toContain('authorised biomedical waste facility');
+  });
+});
+
+describe('filterFaqGroups', () => {
+  const titles = (query: string) => filterFaqGroups(faqGroups, query).map(g => g.title);
+  it('returns every group for an empty or blank search', () => {
+    expect(filterFaqGroups(faqGroups, '')).toEqual(faqGroups);
+    expect(filterFaqGroups(faqGroups, '   ')).toEqual(faqGroups);
+  });
+  it('matches questions and answers, ignoring case', () => {
+    expect(titles('DELIVERY')).toEqual(['Ordering']);
+    expect(titles('pharmacist')).toEqual(['Prescriptions']);
+  });
+  it('keeps only the matching questions and drops groups with none', () => {
+    expect(filterFaqGroups(faqGroups, 'zzzz')).toEqual([]);
+    const [points] = filterFaqGroups(faqGroups, 'cash value');
+    expect(points?.title).toBe('Eco points');
+    expect(points?.items.map(i => i.question)).toEqual(['What are Eco points worth?']);
   });
 });

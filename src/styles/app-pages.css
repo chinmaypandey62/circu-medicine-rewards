@@ -48,10 +48,13 @@
 .page-content .return-section { padding-block: 28px; }
 .page-content .return-section h2 { font-size: 22px; color: var(--primary); margin-bottom: 16px; }
 .page-content .return-section p { font-size: 15px; color: var(--muted-foreground); }
-.how-steps { list-style: none; counter-reset: how; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 0; }
-.how-steps li { counter-increment: how; border-top: 2px solid var(--sage); padding-top: 16px; }
-.how-steps li::before { content: counter(how); display: block; font-family: var(--font-display); font-size: 28px; color: var(--primary); margin-bottom: 6px; }
-.how-steps h3 { font-size: 17px; margin-bottom: 6px; }
+.how-cards { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 0; margin: 0; }
+.how-cards li { padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.how-cards__icon { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 50%; background: var(--surface); color: var(--ink); }
+.how-cards h3 { font-size: 18px; margin-bottom: 6px; color: var(--ink); }
+.pack-list { list-style: none; display: grid; gap: 4px; padding: 0; margin: 0; }
+.pack-list li { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; color: var(--ink); border-bottom: 1px solid var(--line); }
+.pack-list__tick { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); }
 .page-content .info-section ul { font-size: 15px; }
 .page-content .info-section p { font-size: 15px; margin-top: 14px; color: var(--muted-foreground); }
 .return-columns, .wallet-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
@@ -71,6 +74,16 @@
 .history-footer { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .history-note { font-size: 14px; color: var(--primary); }
 .page-content .history-item .btn--secondary { padding-inline: 0; }
+.order-steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 18px 0 0; }
+.order-steps li { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 3px solid var(--line); font-size: 14px; color: var(--muted); }
+.order-steps li.done { border-top-color: var(--ink); color: var(--ink); font-weight: 500; }
+.order-steps li svg { flex: none; }
+.order-lines { list-style: none; padding: 0; margin: 20px 0 0; border-top: 1px solid var(--line); }
+.order-line { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.order-line img { width: 48px; height: 48px; object-fit: contain; background: #f1eee7; border-radius: 8px; }
+.order-line__name small { display: block; font-size: 14px; color: var(--muted); }
+.order-totals { margin-top: 12px; }
+.order-card .history-footer { margin-top: 12px; }
 
 /* Eco Wallet */
 .page-content .balance-label { font-size: 14px; }
@@ -80,7 +93,7 @@
 .page-content .history-table th, .page-content .history-table td { padding-block: 14px; }
 
 @media (max-width: 900px) {
-  .how-steps, .return-columns, .wallet-columns { grid-template-columns: 1fr; }
+  .how-cards, .return-columns, .wallet-columns { grid-template-columns: 1fr; }
   .return-timeline { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 480px) { .return-timeline { grid-template-columns: 1fr; } }
@@ -122,7 +135,20 @@
 .page-content .contact-form select.field { min-height: 48px; }
 .contact-form .btn { width: 100%; }
 .contact-sent { font-size: 15px; color: var(--primary); margin-top: 14px; }
+/* Help: quick cards and search */
+.quick-help { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0; margin: 0 0 32px; }
+.quick-card { display: grid; align-content: start; gap: 6px; height: 100%; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+.quick-card:hover { background: var(--surface); }
+.quick-card svg { margin-bottom: 6px; }
+.quick-card strong { font-size: 17px; font-weight: 600; }
+.quick-card span { font-size: 14px; color: var(--muted); }
+.faq-search { margin-bottom: 24px; }
+.faq-search .field-label { display: block; margin-bottom: 6px; }
+.faq-search .section-note { min-height: 1.4em; margin-top: 6px; }
+.faq-empty { padding: 20px 0; }
+.page-content .faq-empty p { font-size: 16px; margin-bottom: 8px; }
 @media (max-width: 900px) { .help-layout { grid-template-columns: 1fr; gap: 32px; } .contact-panel { position: static; } }
+@media (max-width: 639px) { .quick-help { grid-template-columns: 1fr; } .order-steps { gap: 8px; } .order-steps li { font-size: 13px; } }
 
 /* Product page */
 .product-page .product-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--muted); }

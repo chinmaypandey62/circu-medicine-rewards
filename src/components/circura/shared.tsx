@@ -45,7 +45,7 @@ function ReturnAction({ entry }: { entry: WasteReturn }) {
     case 'verify': return <button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'verify', id: entry.id }); toast.success(`${entry.points} points verified and credited once`); }}>Simulate verification</button>;
     case 'none': return <span className="history-note">Completed.</span>;
     case 'go-to-order': return <Link to="/account" search={{ tab: 'orders' }} className="link">Go to order {entry.orderId}</Link>;
-    case 'collect': return <button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'collect', id: entry.id }); toast.success('Collection recorded. No actual pickup takes place.'); }}>Simulate collection</button>;
+    case 'collect': return <button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'collect', id: entry.id }); toast.success('Collection recorded.'); }}>Simulate collection</button>;
   }
 }
 export function ReturnHistory({ entries }: { entries: WasteReturn[] }) {
@@ -55,7 +55,30 @@ export function ReturnHistory({ entries }: { entries: WasteReturn[] }) {
     <p>{r.types.join(' · ')}</p><p><strong>{r.slot}</strong></p><p>{r.address.line}, {r.address.city} – {r.address.pincode}</p>
     <div className="history-footer"><span className="history-note">{r.points} Eco points · {r.status === 'Verified' ? 'credited once to your wallet' : 'pending verification'}</span><ReturnAction entry={r}/></div></article>)}</div>;
 }
+const orderSteps = (status: string) => [
+  { label: 'Confirmed', Icon: CheckCircle2, done: true },
+  { label: 'Prepared', Icon: PackageCheck, done: status === 'Delivered' },
+  { label: 'Delivered', Icon: Truck, done: status === 'Delivered' },
+];
 export function OrderDetails({ order }: { order: DemoOrder }) {
   const { dispatch } = useDemo();
-  return <article className="history-item"><div className="history-header"><div><h3>{order.id}</h3><p>{order.date}</p></div><span className="status-pill">{order.status}</span></div><div className="order-progress"><span className="done"><CheckCircle2 size={16}/>Confirmed</span><span className={order.status === 'Delivered' ? 'done' : ''}><PackageCheck size={16}/>Prepared</span><span className={order.status === 'Delivered' ? 'done' : ''}><Truck size={16}/>Delivered</span></div><div className="mt-5 border-t border-border pt-3">{order.items.map(line => { const product = productById(line.productId); return <div className="summary-line" key={line.productId}><span>{product?.name ?? line.productId} × {line.quantity}</span><span>{money((product?.price ?? 0) * line.quantity)}</span></div>; })}</div><p>Delivery: {order.address.name} · {order.address.line}, {order.address.city} – {order.address.pincode}</p><p>Payment: {order.payment}</p>{order.prescription && <p>Prescription: {order.prescription} · checked by our pharmacist</p>}{order.returnId && <p>Waste return: {order.returnId} · collection status in Return History</p>}<div className="summary-line"><span>Delivery</span><span>{money(order.shipping)}</span></div>{order.redeemed > 0 && <div className="summary-line"><span>Eco points redeemed</span><span>−{money(order.redeemed)}</span></div>}<div className="summary-line summary-total"><span>Total</span><span>{money(order.total)}</span></div>{order.status !== 'Delivered' && <button type="button" className="btn btn--secondary mt-5" onClick={() => { dispatch({ type: 'deliver', id: order.id }); toast.success('Delivery status updated. No actual delivery takes place.'); }}><Truck size={16}/>Simulate delivery</button>}</article>;
+  return <article className="history-item order-card">
+    <div className="history-header"><div><h3>{order.id}</h3><p>{order.date}</p></div><span className="status-pill">{order.status}</span></div>
+    <ol className="order-steps" aria-label={`Progress of order ${order.id}`}>{orderSteps(order.status).map(({ label, Icon, done }) => <li key={label} className={done ? 'done' : ''}><Icon size={16} aria-hidden="true"/><span>{label}<span className="sr-only">{done ? ', done' : ', not yet'}</span></span></li>)}</ol>
+    <ul className="order-lines">{order.items.map(line => { const product = productById(line.productId); return <li className="order-line" key={line.productId}>
+      {product && <img src={product.image} alt="" width={48} height={48} loading="lazy"/>}
+      <span className="order-line__name">{product?.name ?? line.productId}<small>Quantity {line.quantity}</small></span>
+      <span>{money((product?.price ?? 0) * line.quantity)}</span>
+    </li>; })}</ul>
+    <div className="order-totals">
+      <div className="summary-line"><span>Delivery</span><span>{money(order.shipping)}</span></div>
+      {order.redeemed > 0 && <div className="summary-line"><span>Eco points redeemed</span><span>−{money(order.redeemed)}</span></div>}
+      <div className="summary-line summary-total"><span>Total</span><span>{money(order.total)}</span></div>
+    </div>
+    <p>Delivery: {order.address.name} · {order.address.line}, {order.address.city} – {order.address.pincode}</p>
+    <p>Payment: {order.payment}</p>
+    {order.prescription && <p>Prescription: {order.prescription} · checked by our pharmacist</p>}
+    {order.returnId && <p>Waste return: {order.returnId} · collection status in Return History</p>}
+    {order.status !== 'Delivered' && <div className="history-footer"><button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'deliver', id: order.id }); toast.success('Delivery status updated.'); }}><Truck size={16}/>Simulate delivery</button></div>}
+  </article>;
 }

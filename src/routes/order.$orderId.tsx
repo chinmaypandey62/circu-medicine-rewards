@@ -13,7 +13,7 @@ function OrderConfirmation() {
   const { state, ready } = useDemo();
   const order = state.orders.find(o => o.id === orderId);
   if (!ready) return <><PageIntro eyebrow="ORDER" title="Your order"/><div className="container-site page-content"><p aria-live="polite">Loading your order…</p></div></>;
-  if (!order) return <><PageIntro eyebrow="ORDER" title="Your order"/><div className="container-site page-content"><EmptyState title="We cannot find this order" action={<ShopLink>Shop medicines</ShopLink>}>Check the order number, or look in your account for orders placed in this browser.</EmptyState></div></>;
+  if (!order) return <><PageIntro eyebrow="ORDER" title="Your order"/><div className="container-site page-content"><EmptyState title="We cannot find this order" action={<ShopLink>Shop medicines</ShopLink>}>Check the order number, or look in your account for your orders.</EmptyState></div></>;
   const wasteReturn = state.returns.find(r => r.id === order.returnId);
   return <div className="container-site page-content"><div className="confirmation order-confirmation">
     <div className="confirmation-icon"><CheckCircle2 size={36}/></div>

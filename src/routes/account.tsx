@@ -12,7 +12,7 @@ import { pageHead } from '@/lib/circura/metadata';
 
 export const Route = createFileRoute('/account')({
   validateSearch: (search: Record<string, unknown>): { tab?: AccountTab } => (search['tab'] === undefined ? {} : { tab: parseTab(search['tab']) }),
-  head: () => pageHead('My account', 'Manage your profile, addresses, orders, returns and settings. Everything is kept in this browser only.'),
+  head: () => pageHead('My account', 'Manage your profile, addresses, orders, returns and settings.'),
   component: Account,
 });
 
@@ -22,7 +22,7 @@ function Account() {
   const navigate = useNavigate({ from: '/account' });
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const active = parseTab(tab);
-  const intro = <PageIntro eyebrow="MY ACCOUNT" title="My account">Your details, orders and returns, kept in this browser.</PageIntro>;
+  const intro = <PageIntro eyebrow="MY ACCOUNT" title="My account">Your details, orders and returns in one place.</PageIntro>;
   if (!ready) return <>{intro}<div className="container-site page-content"><p aria-live="polite">Loading your account…</p></div></>;
   if (!state.session.signedIn) return <>{intro}<div className="container-site page-content"><SignInGate title="Log in to see your account">Log in or create an account to see your orders, returns and points.</SignInGate></div></>;
 
@@ -74,7 +74,7 @@ function ProfileTab() {
       <TextField id="profile-name" label="Full name" autoComplete="name" value={form.name} onChange={set('name')} error={errors.name}/>
       <TextField id="profile-email" label="Email" type="email" autoComplete="email" inputMode="email" value={form.email} onChange={set('email')} error={errors.email}/>
       <TextField id="profile-phone" label="Mobile number" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set('phone')} error={errors.phone}/>
-      <div className="btn-row"><button type="submit" className="btn btn--primary">Save profile</button><span className="save-note" role="status">{saved ? 'Profile saved in this browser.' : ''}</span></div>
+      <div className="btn-row"><button type="submit" className="btn btn--primary">Save profile</button><span className="save-note" role="status">{saved ? 'Profile saved.' : ''}</span></div>
     </form></section>;
 }
 
@@ -133,7 +133,7 @@ function AddressesTab() {
 function OrdersTab() {
   const { state } = useDemo();
   return <section aria-labelledby="orders-title"><h2 id="orders-title">Orders</h2>
-    {state.orders.length === 0 ? <EmptyState title="No orders yet" action={<ShopLink>Shop medicines</ShopLink>}>Orders you place in this browser appear here, newest first.</EmptyState>
+    {state.orders.length === 0 ? <EmptyState title="No orders yet" action={<ShopLink>Shop medicines</ShopLink>}>Orders you place appear here, newest first.</EmptyState>
       : state.orders.map(order => <OrderDetails key={order.id} order={order}/>)}
   </section>;
 }
@@ -161,18 +161,17 @@ function PrivacyTab() {
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   return <section aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy and settings</h2>
-    <h3>What is stored, and where</h3>
+    <h3>What we keep</h3>
     <ul className="plain-list">
-      <li>Your name, email and mobile number, saved addresses, cart, orders, returns, Eco points and notification choices.</li>
-      <li>All of it lives in this browser only. Nothing is sent to a server, and another browser or device will not see it.</li>
-      <li>For a prescription, only the file name is kept, never the file. Circura never asks for card numbers, UPI ids or bank details.</li>
+      <li>Your name, email, phone, addresses, orders, returns and points are saved to your account.</li>
+      <li>Circura never asks for card numbers, UPI ids or bank details.</li>
     </ul>
     <h3>Your session</h3>
     <div className="btn-row"><button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'sign-out' }); toast.success('You are signed out.'); void navigate({ to: '/' }); }}>Sign out</button></div>
     <h3>Your data</h3>
     {confirming
-      ? <div className="confirm-row" role="alert"><p>Clear everything stored in this browser? Your orders, returns, points, addresses and sign-in are removed and cannot be brought back.</p><div className="btn-row"><button type="button" className="btn btn--primary" onClick={() => { dispatch({ type: 'reset' }); toast.success('Your demo data is cleared.'); void navigate({ to: '/' }); }}>Clear my demo data</button><button type="button" className="btn btn--secondary" onClick={() => setConfirming(false)}>Keep my data</button></div></div>
-      : <><p className="section-note">Remove your orders, returns, points and addresses from this browser and start again.</p><div className="btn-row"><button type="button" className="btn btn--secondary" onClick={() => setConfirming(true)}>Clear my demo data</button></div></>}
+      ? <div className="confirm-row" role="alert"><p>Clear your data? Your orders, returns, points, addresses and sign-in are removed and cannot be brought back.</p><div className="btn-row"><button type="button" className="btn btn--primary" onClick={() => { dispatch({ type: 'reset' }); toast.success('Your data is cleared.'); void navigate({ to: '/' }); }}>Clear my data</button><button type="button" className="btn btn--secondary" onClick={() => setConfirming(false)}>Keep my data</button></div></div>
+      : <><p className="section-note">Remove your orders, returns, points and addresses and start again.</p><div className="btn-row"><button type="button" className="btn btn--secondary" onClick={() => setConfirming(true)}>Clear my data</button></div></>}
     <p className="section-note">Questions about your data? See <Link to="/help" className="link">Help and support</Link>.</p>
   </section>;
 }

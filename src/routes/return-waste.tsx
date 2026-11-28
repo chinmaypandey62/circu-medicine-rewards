@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { BadgeCheck, Check, ShoppingBag, Truck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { PageIntro, ReturnHistory } from '@/components/circura/shared';
 import { TextField, FieldError } from '@/components/circura/form-field';
@@ -8,6 +9,7 @@ import { collectionSlots, excludedItems, wasteTypes } from '@/lib/circura/catalo
 import { RETURN_POINTS, type Address, type WasteReturn } from '@/lib/circura/state';
 import { newId, NEW_ADDRESS, orderDate, type NewAddress } from '@/lib/circura/checkout';
 import { returnFieldOrder, validateReturn, type ReturnField } from '@/lib/circura/returns';
+import { askLocal } from '@/lib/circura/help';
 import { pageHead } from '@/lib/circura/metadata';
 
 export const Route = createFileRoute('/return-waste')({ head: () => pageHead('Return medicine waste', 'See what Circura collects, book a waste return and track it. The rider collects it with your next order.'), component: ReturnWaste });
@@ -15,11 +17,11 @@ export const Route = createFileRoute('/return-waste')({ head: () => pageHead('Re
 const blankAddress: NewAddress = { name: '', phone: '', line: '', city: '', pincode: '' };
 const fieldId = (field: ReturnField) => `return-${field}`;
 const steps = [
-  { title: 'Add a return', text: 'Add a waste return when you check out, or book one on this page.' },
-  { title: 'Hand over the closed bag', text: 'Give the packed, closed bag to the Circura rider in your chosen slot.' },
-  { title: 'Partner verifies', text: `A partner checks the items. Once verified, ${RETURN_POINTS} Eco points are credited to your wallet.` },
+  { Icon: ShoppingBag, title: 'Add a return', text: 'Add a waste return when you check out, or book one on this page.' },
+  { Icon: Truck, title: 'Hand over the closed bag', text: 'Give the packed, closed bag to the Circura rider in your chosen slot.' },
+  { Icon: BadgeCheck, title: 'Partner verifies', text: `A partner checks the items. Once verified, ${RETURN_POINTS} Eco points are credited to your wallet.` },
 ];
-const safety = ['Keep medicines in their original packs.', 'Close the bag before the rider arrives.', 'Keep sharps out of the bag.', 'Keep the bag away from children and pets.', 'Hand the bag only to the Circura rider.'];
+const packing = ['Keep tablets in their original sealed packs', 'Flatten empty cartons', 'Put everything in one closed bag', 'Keep the bag away from children until the rider arrives'];
 
 function ReturnWaste() {
   const { state, dispatch, ready } = useDemo();
@@ -57,16 +59,16 @@ function ReturnWaste() {
   return <><PageIntro eyebrow="RETURN WASTE" title="Return medicine waste">Hand empty packs and expired tablets back to Circura and earn Eco points when a partner verifies them.</PageIntro>
     <div className="container-site page-content">
       <section className="return-section" aria-labelledby="how-title"><h2 id="how-title">How returns work</h2>
-        <ol className="how-steps">{steps.map(step => <li key={step.title}><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
+        <ol className="how-cards">{steps.map(({ Icon, title, text }) => <li key={title}><span className="how-cards__icon"><Icon size={24} aria-hidden="true"/></span><h3>{title}</h3><p>{text}</p></li>)}</ol>
       </section>
 
       <div className="info-grid">
         <section className="info-section" aria-labelledby="accepted-title"><h2 id="accepted-title">What we collect</h2><ul>{wasteTypes.map(type => <li key={type}>{type}</li>)}</ul></section>
-        <section className="info-section excluded" aria-labelledby="excluded-title"><h2 id="excluded-title">What we do not collect</h2><ul>{excludedItems.map(item => <li key={item}>{item}</li>)}</ul><p>For these, ask your municipal corporation or a local authorised biomedical waste facility.</p></section>
+        <section className="info-section excluded" aria-labelledby="excluded-title"><h2 id="excluded-title">What we do not collect</h2><ul>{excludedItems.map(item => <li key={item}>{item}</li>)}</ul><p>{askLocal}</p></section>
       </div>
 
       <div className="return-columns">
-        <section className="return-section" aria-labelledby="safety-title"><h2 id="safety-title">Pack your bag safely</h2><ul className="plain-list">{safety.map(item => <li key={item}>{item}</li>)}</ul></section>
+        <section className="return-section" aria-labelledby="safety-title"><h2 id="safety-title">How to pack the bag</h2><ul className="pack-list">{packing.map(item => <li key={item}><span className="pack-list__tick"><Check size={16} aria-hidden="true"/></span>{item}</li>)}</ul></section>
         <section className="return-section" aria-labelledby="slots-title"><h2 id="slots-title">Collection availability</h2><p>Collections are offered in three daily slots.</p><ul className="plain-list">{collectionSlots.map(option => <li key={option}>{option}</li>)}</ul></section>
       </div>
 

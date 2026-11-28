@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { FileText, Recycle, Truck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { PageIntro } from '@/components/circura/shared';
 import { FieldError, TextField } from '@/components/circura/form-field';
-import { contactFieldOrder, contactTopics, faqGroups, validateContact, type Contact, type ContactField } from '@/lib/circura/help';
+import { contactFieldOrder, contactTopics, faqGroupId, faqGroups, filterFaqGroups, validateContact, type Contact, type ContactField } from '@/lib/circura/help';
 import { pageHead } from '@/lib/circura/metadata';
 
-export const Route = createFileRoute('/help')({ head: () => pageHead('Help and support', 'Answers about ordering, prescriptions, medicine waste returns and Eco points, and a contact form. The form sends nothing.'), component: Help });
+export const Route = createFileRoute('/help')({ head: () => pageHead('Help and support', 'Answers about ordering, prescriptions, medicine waste returns and Eco points, and a contact form.'), component: Help });
 
 const blank: Contact = { name: '', email: '', topic: '', message: '' };
 const fieldId = (field: ContactField) => `contact-${field}`;
@@ -14,6 +15,9 @@ function Help() {
   const [form, setForm] = useState<Contact>(blank);
   const [submitted, setSubmitted] = useState(false);
   const [sent, setSent] = useState(false);
+  const [query, setQuery] = useState('');
+  const groups = filterFaqGroups(faqGroups, query);
+  const matches = groups.reduce((sum, group) => sum + group.items.length, 0);
   const errors = submitted && !sent ? validateContact(form) : {};
   const set = (field: ContactField) => (value: string) => { setSent(false); setForm(f => ({ ...f, [field]: value })); };
 
@@ -31,7 +35,18 @@ function Help() {
   return <><PageIntro eyebrow="HELP AND SUPPORT" title="Help and support">Answers about ordering, prescriptions, returns and Eco points.</PageIntro>
     <div className="container-site page-content help-layout">
       <div>
-        {faqGroups.map((group, index) => <section className="faq-group" key={group.title} aria-labelledby={`faq-${index}`}><h2 id={`faq-${index}`}>{group.title}</h2>
+        <ul className="quick-help" aria-label="Quick help">
+          <li><Link to="/account" search={{ tab: 'orders' }} className="quick-card"><Truck size={22} aria-hidden="true"/><strong>Track an order</strong><span>See where your order is.</span></Link></li>
+          <li><Link to="/return-waste" className="quick-card"><Recycle size={22} aria-hidden="true"/><strong>Book a return</strong><span>Hand back empty packs and expired tablets.</span></Link></li>
+          <li><a href="#faq-prescriptions" className="quick-card" onClick={() => setQuery('')}><FileText size={22} aria-hidden="true"/><strong>Prescriptions</strong><span>What to upload and who checks it.</span></a></li>
+        </ul>
+        <div className="faq-search">
+          <label className="field-label" htmlFor="faq-search">Search the questions</label>
+          <input id="faq-search" className="field" type="search" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)}/>
+          <p className="section-note" role="status">{query.trim() ? (matches ? `${matches} ${matches === 1 ? 'question matches' : 'questions match'} ${query.trim()}.` : '') : ''}</p>
+        </div>
+        {groups.length === 0 && <div className="faq-empty"><p>No questions match <strong>{query.trim()}</strong>.</p><button type="button" className="btn btn--secondary" onClick={() => { setQuery(''); document.getElementById('faq-search')?.focus(); }}>Clear search</button></div>}
+        {groups.map(group => <section className="faq-group" key={group.title} id={faqGroupId(group)} aria-labelledby={`${faqGroupId(group)}-title`}><h2 id={`${faqGroupId(group)}-title`}>{group.title}</h2>
           {group.items.map(item => <details className="faq" key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
           {group.title === 'Returns and disposal' && <p className="faq-more">See what is collected and how to pack it on the <Link to="/return-waste" className="link">Return waste page</Link>.</p>}
         </section>)}
