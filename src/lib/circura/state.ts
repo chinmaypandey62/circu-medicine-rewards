@@ -28,6 +28,19 @@ export const initialState: DemoState = {
     { id: 'TX-SEED-3', title: 'Used on an earlier order', date: '24 Nov 2026', points: -60, status: 'Redeemed' },
   ],
 };
+const OLD_RETURN_ID = 'RET-DEMO-001';
+const OLD_TITLES: Record<string, string> = { 'Sample welcome rewards': 'Welcome points', 'Sample waste return': 'Waste return RET-1001', 'Sample previous redemption': 'Used on an earlier order' };
+const fixId = (id: string) => id.replaceAll(OLD_RETURN_ID, 'RET-1001');
+const fixDate = (date: string) => date === 'Starting balance' || date === 'Sample starting balance' ? '24 Nov 2026' : date;
+/** Rewrites the wording of older saved seed rows so a returning visitor keeps their data but sees the current text. */
+export function migrateStoredState(state: DemoState): DemoState {
+  return {
+    ...state,
+    returns: state.returns.map(r => ({ ...r, id: fixId(r.id), orderId: fixId(r.orderId), date: fixDate(r.date) })),
+    orders: state.orders.map(o => ({ ...o, returnId: fixId(o.returnId), date: fixDate(o.date) })),
+    transactions: state.transactions.map(t => ({ ...t, id: fixId(t.id), title: OLD_TITLES[t.title] ?? fixId(t.title), date: fixDate(t.date) })),
+  };
+}
 export function cartTotals(cart: CartLine[], available = 0, useRewards = false) {
   const subtotal = cart.reduce((sum, line) => sum + (productById(line.productId)?.price ?? 0) * line.quantity, 0);
   const shipping = subtotal === 0 || subtotal >= FREE_DELIVERY_FROM ? 0 : 40;

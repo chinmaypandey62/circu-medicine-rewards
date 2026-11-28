@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useReducer, useState, type Dispatch, type ReactNode } from 'react';
-import { initialState, reducer, stateSchema, type Action, type DemoState } from '@/lib/circura/state';
+import { initialState, migrateStoredState, reducer, stateSchema, type Action, type DemoState } from '@/lib/circura/state';
 const DemoContext = createContext<{ state: DemoState; dispatch: Dispatch<Action>; ready: boolean } | null>(null);
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -9,7 +9,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem('circura-demo-v1');
       if (stored) {
         const parsed = stateSchema.safeParse(JSON.parse(stored));
-        if (parsed.success) dispatch({ type: 'hydrate', state: parsed.data });
+        if (parsed.success) dispatch({ type: 'hydrate', state: migrateStoredState(parsed.data) });
       }
     } catch { /* Keep the sample state when browser storage is unavailable. */ }
     setReady(true);

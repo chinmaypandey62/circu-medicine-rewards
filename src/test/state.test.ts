@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cartTotals, initialState, pendingPoints, reducer, sampleAddress, stateSchema, RETURN_POINTS, type Action, type DemoOrder, type DemoState, type WasteReturn } from '@/lib/circura/state';
+import { cartTotals, initialState, migrateStoredState, pendingPoints, reducer, sampleAddress, stateSchema, RETURN_POINTS, type Action, type DemoOrder, type DemoState, type WasteReturn } from '@/lib/circura/state';
 
 const run = (state: DemoState, ...actions: Action[]) => actions.reduce(reducer, state);
 const withCart = (...ids: string[]) => run(initialState, ...ids.map(productId => ({ type: 'add', productId }) as Action));
@@ -200,5 +200,37 @@ describe('cartTotals', () => {
     expect(cartTotals(withCart('everyday-care').cart).shipping).toBe(40);
     expect(cartTotals(wellnessTwice().cart).shipping).toBe(0);
     expect(cartTotals([]).shipping).toBe(0);
+  });
+});
+
+describe('migrateStoredState', () => {
+  const old: DemoState = {
+    ...initialState,
+    returns: [{ ...initialState.returns[0]!, id: 'RET-DEMO-001', date: 'Starting balance' }, makeReturn({ date: 'Sample starting balance' })],
+    orders: [makeOrder({ returnId: 'RET-DEMO-001', date: 'Starting balance' })],
+    transactions: [
+      { id: 'TX-SEED-1', title: 'Sample welcome rewards', date: 'Sample starting balance', points: 240, status: 'Available' },
+      { id: 'RET-DEMO-001', title: 'Sample waste return', date: 'Starting balance', points: 80, status: 'Pending' },
+      { id: 'TX-SEED-3', title: 'Sample previous redemption', date: 'Starting balance', points: -60, status: 'Redeemed' },
+      { id: 'RET-DEMO-001-x', title: 'Waste return RET-DEMO-001', date: '2 Dec 2026', points: 1, status: 'Pending' },
+    ],
+    cart: [{ productId: 'everyday-care', quantity: 3 }],
+    available: 123,
+  };
+  const migrated = migrateStoredState(old);
+  it('rewrites old seed ids, titles and dates', () => {
+    expect(migrated.returns.map(r => [r.id, r.date])).toEqual([['RET-1001', '24 Nov 2026'], ['RET-1', '24 Nov 2026']]);
+    expect(migrated.orders[0]).toMatchObject({ returnId: 'RET-1001', date: '24 Nov 2026' });
+    expect(migrated.transactions.map(t => [t.id, t.title, t.date])).toEqual([
+      ['TX-SEED-1', 'Welcome points', '24 Nov 2026'],
+      ['RET-1001', 'Waste return RET-1001', '24 Nov 2026'],
+      ['TX-SEED-3', 'Used on an earlier order', '24 Nov 2026'],
+      ['RET-1001-x', 'Waste return RET-1001', '2 Dec 2026'],
+    ]);
+  });
+  it('keeps the visitor data and is a no-op on current state', () => {
+    expect(migrated.cart).toEqual(old.cart);
+    expect(migrated.available).toBe(123);
+    expect(migrateStoredState(initialState)).toEqual(initialState);
   });
 });
