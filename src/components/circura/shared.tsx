@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router';
-import { Info, Plus, ShoppingBag, Minus, ArrowRight, CheckCircle2, PackageCheck, Truck, Recycle } from 'lucide-react';
+import { Info, Plus, ShoppingBag, Minus, ArrowRight, CheckCircle2, Circle, PackageCheck, Truck, Recycle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useDemo } from './demo-provider';
 import { money, type Product } from '@/lib/circura/catalogue';
 import type { DemoOrder, WasteReturn } from '@/lib/circura/state';
+import { returnSteps } from '@/lib/circura/returns';
 import type { ReactNode } from 'react';
 
 export function PageIntro({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
@@ -29,8 +30,11 @@ export function ShopLink({ children = 'Explore medicines' }: { children?: ReactN
 }
 export function ReturnHistory({ entries }: { entries: WasteReturn[] }) {
   const { dispatch } = useDemo();
-  if (!entries.length) return <EmptyState title="No demo returns yet" action={<Button asChild><Link to="/return-waste">Start a demo return<ArrowRight size={16}/></Link></Button>}>Your requested collections will appear here.</EmptyState>;
-  return <div>{entries.map(r => <article className="history-item" key={r.id}><div className="history-header"><div><h3 className="flex items-center gap-2"><Recycle size={17}/>{r.id}</h3><p>{r.orderId ? `With demo order ${r.orderId}` : 'Standalone sample return'} · {r.date}</p></div><span className={`status-pill ${r.status !== 'Verified' ? 'pending' : ''}`}>{r.status === 'Verified' ? 'Verified' : r.status === 'Collected' ? 'Collected, awaiting verification' : 'Scheduled'}</span></div><p>{r.types.join(' · ')}</p><p><strong>{r.slot}</strong></p><p>{r.address.line}, {r.address.city} – {r.address.pincode}</p><div className="mt-4 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-primary">{r.points} Eco points · {r.status === 'Verified' ? 'credited once to your demo wallet' : 'pending simulated verification'}</span>{r.status === 'Collected' ? <Button size="sm" variant="secondary" onClick={() => { dispatch({ type: 'verify', id: r.id }); toast.success(`${r.points} demo points verified and credited once`); }}><CheckCircle2 size={14}/>Simulate verification</Button> : r.status === 'Scheduled' && !r.orderId ? <Button size="sm" variant="secondary" onClick={() => { dispatch({ type: 'collect', id: r.id }); toast.success('Collection recorded. No actual pickup takes place.'); }}><CheckCircle2 size={14}/>Simulate collection</Button> : r.status === 'Scheduled' ? <span className="text-xs text-muted-foreground">Collected when order {r.orderId} is delivered</span> : <span className="text-xs text-muted-foreground flex items-center gap-2"><CheckCircle2 size={14}/>Completed · no real pickup</span>}</div></article>)}</div>;
+  if (!entries.length) return <EmptyState title="No returns yet" action={<Link to="/return-waste" className="btn btn--primary">Book a return</Link>}>Your requested collections will appear here.</EmptyState>;
+  return <div>{entries.map(r => <article className="history-item" key={r.id}><div className="history-header"><div><h3 className="flex items-center gap-2"><Recycle size={17}/>{r.id}</h3><p>{r.orderId ? `With order ${r.orderId}` : 'Standalone return'} · {r.date}</p></div><span className={`status-pill ${r.status !== 'Verified' ? 'pending' : ''}`}>{r.status === 'Verified' ? 'Verified' : r.status === 'Collected' ? 'Collected, awaiting verification' : 'Scheduled'}</span></div>
+    <ol className="return-timeline" aria-label={`Progress of return ${r.id}`}>{returnSteps(r.status).map(step => <li key={step.label} className={step.done ? 'done' : ''}>{step.done ? <CheckCircle2 size={16} aria-hidden="true"/> : <Circle size={16} aria-hidden="true"/>}<span>{step.label}<span className="sr-only">{step.done ? ', done' : ', not yet'}</span></span></li>)}</ol>
+    <p>{r.types.join(' · ')}</p><p><strong>{r.slot}</strong></p><p>{r.address.line}, {r.address.city} – {r.address.pincode}</p>
+    <div className="history-footer"><span className="history-note">{r.points} Eco points · {r.status === 'Verified' ? 'credited once to your wallet' : 'pending verification'}</span>{r.status === 'Collected' ? <button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'verify', id: r.id }); toast.success(`${r.points} points verified and credited once`); }}>Simulate verification</button> : r.status === 'Scheduled' && !r.orderId ? <button type="button" className="btn btn--secondary" onClick={() => { dispatch({ type: 'collect', id: r.id }); toast.success('Collection recorded. No actual pickup takes place.'); }}>Simulate collection</button> : r.status === 'Scheduled' ? <span className="history-note">Collected when order {r.orderId} is delivered</span> : <span className="history-note">Completed. No real pickup took place.</span>}</div></article>)}</div>;
 }
 export function OrderDetails({ order }: { order: DemoOrder }) {
   const { dispatch } = useDemo();

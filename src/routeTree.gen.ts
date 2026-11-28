@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as EcoWalletRouteImport } from './routes/eco-wallet'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ReturnWasteRouteImport } from './routes/return-waste'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as OrderOrderIdRouteImport } from './routes/order.$orderId'
@@ -33,9 +35,19 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EcoWalletRoute = EcoWalletRouteImport.update({
+  id: '/eco-wallet',
+  path: '/eco-wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReturnWasteRoute = ReturnWasteRouteImport.update({
+  id: '/return-waste',
+  path: '/return-waste',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -63,7 +75,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/eco-wallet': typeof EcoWalletRoute
   '/login': typeof LoginRoute
+  '/return-waste': typeof ReturnWasteRoute
   '/shop': typeof ShopRoute
   '/signup': typeof SignupRoute
   '/order/$orderId': typeof OrderOrderIdRoute
@@ -73,7 +87,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/eco-wallet': typeof EcoWalletRoute
   '/login': typeof LoginRoute
+  '/return-waste': typeof ReturnWasteRoute
   '/shop': typeof ShopRoute
   '/signup': typeof SignupRoute
   '/order/$orderId': typeof OrderOrderIdRoute
@@ -84,7 +100,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/eco-wallet': typeof EcoWalletRoute
   '/login': typeof LoginRoute
+  '/return-waste': typeof ReturnWasteRoute
   '/shop': typeof ShopRoute
   '/signup': typeof SignupRoute
   '/order/$orderId': typeof OrderOrderIdRoute
@@ -96,7 +114,9 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/eco-wallet'
     | '/login'
+    | '/return-waste'
     | '/shop'
     | '/signup'
     | '/order/$orderId'
@@ -106,7 +126,9 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/eco-wallet'
     | '/login'
+    | '/return-waste'
     | '/shop'
     | '/signup'
     | '/order/$orderId'
@@ -116,7 +138,9 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/eco-wallet'
     | '/login'
+    | '/return-waste'
     | '/shop'
     | '/signup'
     | '/order/$orderId'
@@ -127,7 +151,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  EcoWalletRoute: typeof EcoWalletRoute
   LoginRoute: typeof LoginRoute
+  ReturnWasteRoute: typeof ReturnWasteRoute
   ShopRoute: typeof ShopRoute
   SignupRoute: typeof SignupRoute
   OrderOrderIdRoute: typeof OrderOrderIdRoute
@@ -157,11 +183,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/eco-wallet': {
+      id: '/eco-wallet'
+      path: '/eco-wallet'
+      fullPath: '/eco-wallet'
+      preLoaderRoute: typeof EcoWalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/return-waste': {
+      id: '/return-waste'
+      path: '/return-waste'
+      fullPath: '/return-waste'
+      preLoaderRoute: typeof ReturnWasteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -199,7 +239,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  EcoWalletRoute: EcoWalletRoute,
   LoginRoute: LoginRoute,
+  ReturnWasteRoute: ReturnWasteRoute,
   ShopRoute: ShopRoute,
   SignupRoute: SignupRoute,
   OrderOrderIdRoute: OrderOrderIdRoute,

@@ -43,3 +43,44 @@
 
 /* Eyebrow labels on app pages stay at 13px, on mobile too (styles.css sets 10px and 9px) */
 .page-intro .eyebrow, .page-content .eyebrow { font-size: 13px; letter-spacing: .04em; }
+
+/* Return waste and Eco Wallet */
+.page-content .return-section { padding-block: 28px; }
+.page-content .return-section h2 { font-size: 22px; color: var(--primary); margin-bottom: 16px; }
+.page-content .return-section p { font-size: 15px; color: var(--muted-foreground); }
+.how-steps { list-style: none; counter-reset: how; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 0; }
+.how-steps li { counter-increment: how; border-top: 2px solid var(--sage); padding-top: 16px; }
+.how-steps li::before { content: counter(how); display: block; font-family: var(--font-display); font-size: 28px; color: var(--primary); margin-bottom: 6px; }
+.how-steps h3 { font-size: 17px; margin-bottom: 6px; }
+.page-content .info-section ul { font-size: 15px; }
+.page-content .info-section p { font-size: 15px; margin-top: 14px; color: var(--muted-foreground); }
+.return-columns, .wallet-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.plain-list { list-style: disc; padding-left: 20px; display: grid; gap: 10px; font-size: 15px; color: var(--muted-foreground); }
+.return-section p + .plain-list, .return-section p + .btn-row { margin-top: 12px; }
+.return-form { max-width: 760px; }
+.return-submit { margin-top: 24px; }
+.return-form .fieldset:first-child { margin-top: 0; }
+
+/* Return history and its timeline */
+.page-content .history-item p { font-size: 14px; }
+.page-content .status-pill { font-size: 13px; padding: 6px 10px; }
+.return-timeline { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0; margin-top: 18px; }
+.return-timeline li { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--muted-foreground); }
+.return-timeline li svg { flex-shrink: 0; margin-top: 2px; }
+.return-timeline li.done { color: var(--primary); font-weight: 500; }
+.history-footer { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.history-note { font-size: 14px; color: var(--primary); }
+.page-content .history-item .btn--secondary { padding-inline: 0; }
+
+/* Eco Wallet */
+.page-content .balance-label { font-size: 14px; }
+.page-content .balance-card p { font-size: 14px; }
+.page-content .balance-value span { font-size: 14px; }
+.page-content .history-table { font-size: 14px; }
+.page-content .history-table th, .page-content .history-table td { padding-block: 14px; }
+
+@media (max-width: 900px) {
+  .how-steps, .return-columns, .wallet-columns { grid-template-columns: 1fr; }
+  .return-timeline { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) { .return-timeline { grid-template-columns: 1fr; } }
