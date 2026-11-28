@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as EcoWalletRouteImport } from './routes/eco-wallet'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ReturnWasteRouteImport } from './routes/return-waste'
 import { Route as ShopRouteImport } from './routes/shop'
@@ -23,6 +25,11 @@ import { Route as ProductProductIdRouteImport } from './routes/product.$productI
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -38,6 +45,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const EcoWalletRoute = EcoWalletRouteImport.update({
   id: '/eco-wallet',
   path: '/eco-wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -73,9 +85,11 @@ const ProductProductIdRoute = ProductProductIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/eco-wallet': typeof EcoWalletRoute
+  '/help': typeof HelpRoute
   '/login': typeof LoginRoute
   '/return-waste': typeof ReturnWasteRoute
   '/shop': typeof ShopRoute
@@ -85,9 +99,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/eco-wallet': typeof EcoWalletRoute
+  '/help': typeof HelpRoute
   '/login': typeof LoginRoute
   '/return-waste': typeof ReturnWasteRoute
   '/shop': typeof ShopRoute
@@ -98,9 +114,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/eco-wallet': typeof EcoWalletRoute
+  '/help': typeof HelpRoute
   '/login': typeof LoginRoute
   '/return-waste': typeof ReturnWasteRoute
   '/shop': typeof ShopRoute
@@ -112,9 +130,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/cart'
     | '/checkout'
     | '/eco-wallet'
+    | '/help'
     | '/login'
     | '/return-waste'
     | '/shop'
@@ -124,9 +144,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/cart'
     | '/checkout'
     | '/eco-wallet'
+    | '/help'
     | '/login'
     | '/return-waste'
     | '/shop'
@@ -136,9 +158,11 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/cart'
     | '/checkout'
     | '/eco-wallet'
+    | '/help'
     | '/login'
     | '/return-waste'
     | '/shop'
@@ -149,9 +173,11 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   EcoWalletRoute: typeof EcoWalletRoute
+  HelpRoute: typeof HelpRoute
   LoginRoute: typeof LoginRoute
   ReturnWasteRoute: typeof ReturnWasteRoute
   ShopRoute: typeof ShopRoute
@@ -167,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -188,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/eco-wallet'
       fullPath: '/eco-wallet'
       preLoaderRoute: typeof EcoWalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -237,9 +277,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   EcoWalletRoute: EcoWalletRoute,
+  HelpRoute: HelpRoute,
   LoginRoute: LoginRoute,
   ReturnWasteRoute: ReturnWasteRoute,
   ShopRoute: ShopRoute,

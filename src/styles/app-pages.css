@@ -84,3 +84,43 @@
   .return-timeline { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 480px) { .return-timeline { grid-template-columns: 1fr; } }
+
+/* My account and Help and support */
+.account-tabs { gap: 8px; }
+.account-tab { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: 500 15px/1 var(--font-sans); cursor: pointer; }
+.account-tab:hover { background: var(--surface); }
+.account-tab:focus-visible, .switch:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+.page-content .account-content h2 { font-size: 22px; color: var(--primary); margin-bottom: 16px; }
+.page-content .account-content h3 { font-size: 17px; margin: 24px 0 10px; }
+.page-content .account-content .history-item h3 { margin: 0; }
+.account-form { display: grid; gap: 20px; max-width: 560px; }
+.account-form .address-form, .address-form { max-width: 640px; margin-top: 24px; }
+.address-form h3 { margin: 0; }
+.address-card .btn-row { margin-top: 10px; }
+.page-content .address-card .btn--secondary { padding-inline: 0; }
+.confirm-row { background: var(--surface); border-radius: 6px; padding: 16px 18px; margin-top: 12px; }
+.page-content .confirm-row p { font-size: 15px; margin-bottom: 12px; color: var(--ink); }
+.save-note { font-size: 15px; color: var(--primary); min-height: 1.4em; }
+.pref-list { display: grid; margin-top: 12px; }
+.pref-row { display: flex; align-items: center; gap: 16px; min-height: 64px; padding-block: 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.pref-row strong { display: block; font-size: 16px; font-weight: 500; }
+.pref-row small { display: block; font-size: 14px; color: var(--muted-foreground); }
+.switch { appearance: none; flex-shrink: 0; position: relative; width: 48px; height: 28px; margin: 0; border-radius: 14px; background: var(--border); cursor: pointer; transition: background .15s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--background, #fff); transition: transform .15s; }
+.switch:checked { background: var(--primary); }
+.switch:checked::after { transform: translateX(20px); }
+.page-content .account-content .btn--secondary { min-height: 44px; }
+
+.help-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.faq-group { margin-bottom: 32px; }
+.page-content .faq-group h2, .contact-panel h2 { font-size: 22px; color: var(--primary); margin-bottom: 8px; }
+.page-content .faq summary { font-size: 16px; min-height: 44px; display: flex; align-items: center; }
+.page-content .faq p { font-size: 15px; }
+.page-content .faq-more { font-size: 15px; margin-top: 14px; }
+.contact-panel { background: var(--surface); border-radius: 8px; padding: 28px; position: sticky; top: 24px; }
+.contact-form { display: grid; gap: 18px; margin-top: 18px; }
+.contact-form textarea.field { resize: vertical; min-height: 120px; }
+.page-content .contact-form select.field { min-height: 48px; }
+.contact-form .btn { width: 100%; }
+.contact-sent { font-size: 15px; color: var(--primary); margin-top: 14px; }
+@media (max-width: 900px) { .help-layout { grid-template-columns: 1fr; gap: 32px; } .contact-panel { position: static; } }
