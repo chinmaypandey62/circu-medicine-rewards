@@ -1,5 +1,5 @@
 import { validEmail } from './checkout';
-import { excludedItems, wasteTypes } from './catalogue';
+import { excludedItems, NOT_COLLECTED_NOTE, wasteTypes } from './catalogue';
 import { RETURN_POINTS } from './state';
 
 export const contactTopics = ['Ordering', 'Prescriptions', 'Returns and disposal', 'Eco points', 'Something else'];
@@ -17,7 +17,6 @@ export function validateContact(form: Contact): ContactErrors {
   return errors;
 }
 
-export const askLocal = 'Not collected. Ask your municipal corporation or a local authorised biomedical waste facility where to take it.';
 
 export type FaqGroup = { title: string; items: { question: string; answer: string }[] };
 
@@ -35,7 +34,7 @@ export const faqGroups: FaqGroup[] = [
   ] },
   { title: 'Returns and disposal', items: [
     { question: 'What can I return?', answer: `${wasteTypes.join('; ')}.` },
-    { question: 'What is not collected?', answer: `${excludedItems.join('; ')}. ${askLocal}` },
+    { question: 'What is not collected?', answer: `${excludedItems.join('; ')}. ${NOT_COLLECTED_NOTE}` },
     { question: 'How does a return work?', answer: 'Add a waste return at checkout or book one on the Return waste page. Choose the items and a collection slot, pack them in a closed bag, and hand the bag to the rider. A partner then verifies the items.' },
     { question: 'Can I book a return without an order?', answer: 'Yes. Log in and book a standalone return on the Return waste page.' },
   ] },

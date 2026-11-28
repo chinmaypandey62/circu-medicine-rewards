@@ -5,7 +5,7 @@ import { PageIntro, EmptyState, ShopLink } from '@/components/circura/shared';
 import { FieldError, TextField } from '@/components/circura/form-field';
 import { SignInGate } from '@/components/circura/sign-in-gate';
 import { useDemo } from '@/components/circura/demo-provider';
-import { collectionSlots, excludedItems, money, productById, wasteTypes } from '@/lib/circura/catalogue';
+import { collectionSlots, excludedItems, money, NOT_COLLECTED_NOTE, productById, wasteTypes } from '@/lib/circura/catalogue';
 import { cartTotals, RETURN_POINTS, type Address, type DemoOrder, type WasteReturn } from '@/lib/circura/state';
 import { cartSavings, checkoutFieldOrder, checkoutSectionsDone, newId, NEW_ADDRESS, orderDate, paymentMethods, validateCheckout, type CheckoutField, type NewAddress } from '@/lib/circura/checkout';
 import { pageHead } from '@/lib/circura/metadata';
@@ -131,7 +131,7 @@ function Checkout() {
                 <div className="choice-list">{wasteTypes.map((type, i) => <label className="choice" key={type}><input id={i === 0 ? fieldId('wasteTypes') : undefined} type="checkbox" checked={types.includes(type)} onChange={() => toggleType(type)} aria-invalid={errors.wasteTypes ? true : undefined} aria-describedby={errors.wasteTypes ? `${fieldId('wasteTypes')}-error` : undefined}/><span>{type}</span></label>)}</div>
                 {errors.wasteTypes && <FieldError id={fieldId('wasteTypes')}>{errors.wasteTypes}</FieldError>}
               </fieldset>
-              <div className="not-collected"><h3>Not collected</h3><ul>{excludedItems.map(item => <li key={item}>{item}</li>)}</ul><p>For these, ask your municipal corporation or a local authorised biomedical waste facility.</p></div>
+              <div className="not-collected"><h3>Not collected</h3><ul>{excludedItems.map(item => <li key={item}>{item}</li>)}</ul><p>{NOT_COLLECTED_NOTE}</p></div>
               <fieldset className="fieldset"><legend className="field-label">Collection slot</legend>
                 <div className="choice-list">{collectionSlots.map((option, i) => <label className="choice" key={option}><input id={i === 0 ? fieldId('slot') : undefined} type="radio" name="slot" checked={slot === option} onChange={() => setSlot(option)} aria-invalid={errors.slot ? true : undefined} aria-describedby={errors.slot ? `${fieldId('slot')}-error` : undefined}/><span>{option}</span></label>)}</div>
                 {errors.slot && <FieldError id={fieldId('slot')}>{errors.slot}</FieldError>}

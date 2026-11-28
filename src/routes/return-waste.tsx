@@ -5,11 +5,10 @@ import { PageIntro, ReturnHistory } from '@/components/circura/shared';
 import { TextField, FieldError } from '@/components/circura/form-field';
 import { SignInGate } from '@/components/circura/sign-in-gate';
 import { useDemo } from '@/components/circura/demo-provider';
-import { collectionSlots, excludedItems, wasteTypes } from '@/lib/circura/catalogue';
+import { collectionSlots, excludedItems, NOT_COLLECTED_NOTE, wasteTypes } from '@/lib/circura/catalogue';
 import { RETURN_POINTS, type Address, type WasteReturn } from '@/lib/circura/state';
 import { newId, NEW_ADDRESS, orderDate, type NewAddress } from '@/lib/circura/checkout';
 import { returnFieldOrder, validateReturn, type ReturnField } from '@/lib/circura/returns';
-import { askLocal } from '@/lib/circura/help';
 import { pageHead } from '@/lib/circura/metadata';
 
 export const Route = createFileRoute('/return-waste')({ head: () => pageHead('Return medicine waste', 'See what Circura collects, book a waste return and track it. The rider collects it with your next order.'), component: ReturnWaste });
@@ -64,7 +63,7 @@ function ReturnWaste() {
 
       <div className="info-grid">
         <section className="info-section" aria-labelledby="accepted-title"><h2 id="accepted-title">What we collect</h2><ul>{wasteTypes.map(type => <li key={type}>{type}</li>)}</ul></section>
-        <section className="info-section excluded" aria-labelledby="excluded-title"><h2 id="excluded-title">What we do not collect</h2><ul>{excludedItems.map(item => <li key={item}>{item}</li>)}</ul><p>{askLocal}</p></section>
+        <section className="info-section excluded" aria-labelledby="excluded-title"><h2 id="excluded-title">What we do not collect</h2><ul>{excludedItems.map(item => <li key={item}>{item}</li>)}</ul><p>{NOT_COLLECTED_NOTE}</p></section>
       </div>
 
       <div className="return-columns">
