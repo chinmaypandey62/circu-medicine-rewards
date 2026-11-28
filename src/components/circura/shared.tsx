@@ -71,7 +71,7 @@ export function OrderDetails({ order }: { order: DemoOrder }) {
       <span>{money((product?.price ?? 0) * line.quantity)}</span>
     </li>; })}</ul>
     <div className="order-totals">
-      <div className="summary-line"><span>Delivery</span><span>{money(order.shipping)}</span></div>
+      <div className="summary-line"><span>Delivery</span><span>{order.shipping ? money(order.shipping) : 'Free'}</span></div>
       {order.redeemed > 0 && <div className="summary-line"><span>Eco points redeemed</span><span>−{money(order.redeemed)}</span></div>}
       <div className="summary-line summary-total"><span>Total</span><span>{money(order.total)}</span></div>
     </div>
