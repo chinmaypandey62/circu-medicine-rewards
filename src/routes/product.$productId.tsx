@@ -5,7 +5,8 @@ import { toast } from 'sonner';
 import { EmptyState, ProductCard, ShopLink } from '@/components/circura/shared';
 import { useDemo } from '@/components/circura/demo-provider';
 import { productById, products, money } from '@/lib/circura/catalogue';
-import { cartTotals, FREE_DELIVERY_FROM, RETURN_POINTS } from '@/lib/circura/state';
+import { RETURN_POINTS } from '@/lib/circura/state';
+import { productDeliveryGap } from '@/lib/circura/checkout';
 import { pageHead } from '@/lib/circura/metadata';
 export const Route = createFileRoute('/product/$productId')({
   head: ({ params }) => {
@@ -33,7 +34,7 @@ function ProductDetail() {
   }, [productId]);
   if (!product) return <div className="container-site page-content"><EmptyState title="This product is unavailable" action={<ShopLink/>}>Browse the rest of the catalogue.</EmptyState></div>;
   const discount = Math.round((1 - product.price / product.mrp) * 100);
-  const needed = FREE_DELIVERY_FROM - (cartTotals(state.cart).subtotal + product.price * quantity);
+  const needed = productDeliveryGap(state.cart, product.id, quantity);
   const sameCategory = products.filter(p => p.category === product.category && p.id !== product.id);
   const related = (sameCategory.length ? sameCategory : products.filter(p => p.id !== product.id)).slice(0, 3);
   const addToCart = () => { dispatch({ type: 'add', productId: product.id, quantity }); toast.success(`${product.name} is in your cart`); };
@@ -67,7 +68,7 @@ function ProductDetail() {
           <button type="button" ref={addRef} className="btn btn--primary" disabled={!ready} onClick={addToCart}>Add to cart</button>
           <Link to="/cart" className="btn btn--secondary">View cart</Link>
         </div>
-        <p className="product-delivery">{needed <= 0 ? 'Free delivery on this order' : `Add ${money(needed)} more for free delivery`}</p>
+        {ready && <p className="product-delivery">{needed <= 0 ? 'Free delivery on this order' : `Add ${money(needed)} more for free delivery`}</p>}
       </div>
     </div>
     <div className="product-info">

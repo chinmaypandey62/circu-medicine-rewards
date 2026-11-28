@@ -66,6 +66,14 @@ export const cartSavings = (cart: CartLine[]) => cart.reduce((sum, line) => { co
 /** Rupees still needed for free delivery; zero once reached. */
 export const freeDeliveryGap = (subtotal: number) => Math.max(0, FREE_DELIVERY_FROM - subtotal);
 
+/** Rupees still needed for free delivery on the product page. Counts the stepper quantity only while the product is not in the cart yet; once it is, the cart subtotal already holds it. */
+export function productDeliveryGap(cart: CartLine[], productId: string, quantity: number) {
+  const price = productById(productId)?.price ?? 0;
+  const inCart = cart.some(line => line.productId === productId);
+  const subtotal = cart.reduce((sum, line) => sum + (productById(line.productId)?.price ?? 0) * line.quantity, 0);
+  return freeDeliveryGap(inCart ? subtotal : subtotal + price * quantity);
+}
+
 /** An id such as CIR-123456: a prefix and six digits that never start with 0. */
 export function newId(prefix: string, random: () => number = Math.random) {
   return `${prefix}-${100000 + Math.floor(random() * 900000)}`;

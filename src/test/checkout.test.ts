@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { collectionSlots, wasteTypes } from '@/lib/circura/catalogue';
-import { cartSavings, checkoutSectionsDone, freeDeliveryGap, newId, NEW_ADDRESS, redirectTarget, signInName, validEmail, validateCheckout, type CheckoutForm } from '@/lib/circura/checkout';
+import { cartSavings, checkoutSectionsDone, freeDeliveryGap, newId, NEW_ADDRESS, productDeliveryGap, redirectTarget, signInName, validEmail, validateCheckout, type CheckoutForm } from '@/lib/circura/checkout';
 
 const valid: CheckoutForm = {
   addressChoice: 'ADDR-1',
@@ -101,6 +101,21 @@ describe('freeDeliveryGap', () => {
   it('is zero once the subtotal reaches the threshold', () => {
     expect(freeDeliveryGap(499)).toBe(0);
     expect(freeDeliveryGap(900)).toBe(0);
+  });
+});
+
+describe('productDeliveryGap', () => {
+  it('adds the stepper quantity when the product is not in the cart yet', () => {
+    expect(productDeliveryGap([], 'everyday-care', 1)).toBe(454);
+    expect(productDeliveryGap([], 'everyday-care', 2)).toBe(409);
+    expect(productDeliveryGap([{ productId: 'first-aid-kit', quantity: 1 }], 'everyday-care', 1)).toBe(275);
+  });
+  it('uses the cart subtotal alone once the product is in the cart', () => {
+    expect(productDeliveryGap([{ productId: 'everyday-care', quantity: 1 }], 'everyday-care', 1)).toBe(454);
+    expect(productDeliveryGap([{ productId: 'everyday-care', quantity: 1 }], 'everyday-care', 5)).toBe(454);
+  });
+  it('is zero at the free delivery threshold', () => {
+    expect(productDeliveryGap([], 'daily-wellness', 2)).toBe(0);
   });
 });
 
