@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { FileText, Recycle, Truck } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { PageIntro } from '@/components/circura/shared';
 import { FieldError, TextField } from '@/components/circura/form-field';
 import { contactFieldOrder, contactTopics, faqGroupId, faqGroups, filterFaqGroups, validateContact, type Contact, type ContactField } from '@/lib/circura/help';
@@ -16,8 +16,11 @@ function Help() {
   const [submitted, setSubmitted] = useState(false);
   const [sent, setSent] = useState(false);
   const [query, setQuery] = useState('');
+  const [jump, setJump] = useState('');
   const groups = filterFaqGroups(faqGroups, query);
   const matches = groups.reduce((sum, group) => sum + group.items.length, 0);
+  // A quick card clears the search first; the jump runs once the hidden group is back on the page.
+  useEffect(() => { if (jump) { document.getElementById(jump)?.scrollIntoView(); setJump(''); } }, [jump]);
   const errors = submitted && !sent ? validateContact(form) : {};
   const set = (field: ContactField) => (value: string) => { setSent(false); setForm(f => ({ ...f, [field]: value })); };
 
@@ -38,7 +41,7 @@ function Help() {
         <ul className="quick-help" aria-label="Quick help">
           <li><Link to="/account" search={{ tab: 'orders' }} className="quick-card"><Truck size={22} aria-hidden="true"/><strong>Track an order</strong><span>See where your order is.</span></Link></li>
           <li><Link to="/return-waste" className="quick-card"><Recycle size={22} aria-hidden="true"/><strong>Book a return</strong><span>Hand back empty packs and expired tablets.</span></Link></li>
-          <li><a href="#faq-prescriptions" className="quick-card" onClick={() => setQuery('')}><FileText size={22} aria-hidden="true"/><strong>Prescriptions</strong><span>What to upload and who checks it.</span></a></li>
+          <li><a href="#faq-prescriptions" className="quick-card" onClick={event => { event.preventDefault(); setQuery(''); setJump('faq-prescriptions'); }}><FileText size={22} aria-hidden="true"/><strong>Prescriptions</strong><span>What to upload and who checks it.</span></a></li>
         </ul>
         <div className="faq-search">
           <label className="field-label" htmlFor="faq-search">Search the questions</label>
